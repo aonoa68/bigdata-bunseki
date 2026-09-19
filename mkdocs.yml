@@ -1,0 +1,78 @@
+site_name: ビッグデータ分析
+site_description: 北星学園大学「ビッグデータ分析」授業資料
+site_author: 小野原 彩香
+site_url: https://aonoa68.github.io/bigdata-bunseki/
+
+theme:
+  name: material
+  language: ja
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: ダークモードに切り替え
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: ライトモードに切り替え
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search:
+      lang:
+        - ja
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+  - tables
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - ホーム: index.md
+  - 前半：ビッグデータ基盤技術:
+    - 第1回 5Vと品質課題・変数定義: sessions/01.md
+    - 第2回 列指向ストレージとインデックス構造: sessions/02.md
+    - 第3回 CAP定理と整合性モデル: sessions/03.md
+    - 第4回 DAGとウィンドウ関数: sessions/04.md
+    - 第5回 近似アルゴリズム: sessions/05.md
+  - 後半：目的関数に基づく多変量解析:
+    - 第6回 重回帰分析①：モデル構築と係数の解釈: sessions/06.md
+    - 第7回 重回帰分析②：モデル診断と変数選択: sessions/07.md
+    - 第8回 PCA①：分散最大化による次元削減: sessions/08.md
+    - 第9回 PCA②：大規模データへの対応とバイプロット解釈: sessions/09.md
+    - 第10回 k-means①：クラスタ内分散最小化: sessions/10.md
+    - 第11回 k-means②：スケール対応とクラスタ数の選択: sessions/11.md
+    - 第12回 PLS①：共分散最大化による予測と次元削減: sessions/12.md
+    - 第13回 PLS②：変数重要度と交差検証: sessions/13.md
+    - 第14回 統合・最終：目的関数の比較と手法選択: sessions/14.md
