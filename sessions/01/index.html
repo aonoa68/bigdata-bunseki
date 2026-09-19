@@ -1,0 +1,1594 @@
+
+<!doctype html>
+<html lang="ja" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="北星学園大学「ビッグデータ分析」授業資料">
+      
+      
+        <meta name="author" content="小野原 彩香">
+      
+      
+        <link rel="canonical" href="https://aonoa68.github.io/bigdata-bunseki/sessions/01/">
+      
+      
+        <link rel="prev" href="../..">
+      
+      
+        <link rel="next" href="../02/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>第1回 5Vと品質課題・変数定義 - ビッグデータ分析</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#1-5v" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../.." title="ビッグデータ分析" class="md-header__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ビッグデータ分析
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第1回 5Vと品質課題・変数定義
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ダークモードに切り替え"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切り替え" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ライトモードに切り替え"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切り替え" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ビッグデータ分析" class="md-nav__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ビッグデータ分析
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    前半：ビッグデータ基盤技術
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    前半：ビッグデータ基盤技術
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第1回 5Vと品質課題・変数定義
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第1回 5Vと品質課題・変数定義
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. ビッグデータとは何か
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. ビッグデータとは何か">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-5v" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 5Vの定義
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-5v" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 なぜ5Vが重要か
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 大規模データの品質課題
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 大規模データの品質課題">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-missing-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 欠測（Missing Values）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-outliers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 外れ値（Outliers）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-bias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 偏り（Bias）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 目的変数と説明変数の定義
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 目的変数と説明変数の定義">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 変数の種類
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 定義の原則
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 特徴量の設計視点（第4回以降に詳述）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 基盤技術との関連（後半への橋渡し）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題（次回までに）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参考文献・資料
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第2回 列指向ストレージとインデックス構造
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第3回 CAP定理と整合性モデル
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第4回 DAGとウィンドウ関数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第5回 近似アルゴリズム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    後半：目的関数に基づく多変量解析
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    後半：目的関数に基づく多変量解析
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第6回 重回帰分析①：モデル構築と係数の解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第7回 重回帰分析②：モデル診断と変数選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第8回 PCA①：分散最大化による次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第9回 PCA②：大規模データへの対応とバイプロット解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第10回 k-means①：クラスタ内分散最小化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第11回 k-means②：スケール対応とクラスタ数の選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第12回 PLS①：共分散最大化による予測と次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第13回 PLS②：変数重要度と交差検証
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第14回 統合・最終：目的関数の比較と手法選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. ビッグデータとは何か
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. ビッグデータとは何か">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-5v" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 5Vの定義
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-5v" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 なぜ5Vが重要か
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 大規模データの品質課題
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 大規模データの品質課題">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-missing-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 欠測（Missing Values）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-outliers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 外れ値（Outliers）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-bias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 偏り（Bias）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 目的変数と説明変数の定義
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 目的変数と説明変数の定義">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 変数の種類
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 定義の原則
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 特徴量の設計視点（第4回以降に詳述）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 基盤技術との関連（後半への橋渡し）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題（次回までに）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参考文献・資料
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="1-5v">第1回　5Vと品質課題・変数定義<a class="headerlink" href="#1-5v" title="Permanent link">&para;</a></h1>
+<h2 id="_1">本日の到達目標<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>ビッグデータの5V（Volume, Velocity, Variety, Veracity, Value）を説明できる</li>
+<li>大規模データ分析における3つの品質課題（欠測・外れ値・偏り）を識別できる</li>
+<li>後半の多変量解析に向けて目的変数・説明変数の定義と粒度を決める視点を持てる</li>
+</ul>
+<hr />
+<h2 id="1">1. ビッグデータとは何か<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="11-5v">1.1 5Vの定義<a class="headerlink" href="#11-5v" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>V</th>
+<th>概念</th>
+<th>具体例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Volume</strong>（量）</td>
+<td>単一マシンでは扱えない規模</td>
+<td>1日に数十億件のSNS投稿、PB級のログ</td>
+</tr>
+<tr>
+<td><strong>Velocity</strong>（速度）</td>
+<td>リアルタイムまたは高頻度に生成</td>
+<td>センサーデータ（1秒に数千レコード）、株価</td>
+</tr>
+<tr>
+<td><strong>Variety</strong>（多様性）</td>
+<td>構造化・半構造化・非構造化が混在</td>
+<td>表データ＋テキスト＋画像＋音声</td>
+</tr>
+<tr>
+<td><strong>Veracity</strong>（信頼性）</td>
+<td>ノイズ・欠測・矛盾が含まれる</td>
+<td>センサー故障、入力ミス、定義の変更</td>
+</tr>
+<tr>
+<td><strong>Value</strong>（価値）</td>
+<td>分析・意思決定への実質的な寄与</td>
+<td>需要予測、異常検知、顧客理解</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>【カードに記入・3分】：あなたが知っている身近なデータを一つ挙げ、どのVが最も問題になると思うか説明してください。</p>
+</blockquote>
+<h3 id="12-5v">1.2 なぜ5Vが重要か<a class="headerlink" href="#12-5v" title="Permanent link">&para;</a></h3>
+<p>従来の統計分析は「きれいなデータ」を前提としていた。<br />
+ビッグデータでは <strong>Veracity（信頼性）</strong> が根本的な問題になる。<br />
+→ 品質の悪いデータからは、どれだけ高度な手法を使っても意味のある結果は得られない（<strong>Garbage In, Garbage Out</strong>）</p>
+<hr />
+<h2 id="2">2. 大規模データの品質課題<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<h3 id="21-missing-values">2.1 欠測（Missing Values）<a class="headerlink" href="#21-missing-values" title="Permanent link">&para;</a></h3>
+<p><strong>定義</strong>：観測されるべき値が記録されていない状態</p>
+<p><strong>発生原因</strong>
+- センサー故障・通信途絶
+- 調査票の未回答
+- システム移行時のデータ喪失
+- 定義の変更（「以前は記録していなかった」）</p>
+<p><strong>欠測の種類（Rubin, 1976）</strong></p>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>英語</th>
+<th>欠測のメカニズム</th>
+<th>対処の難しさ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>完全ランダム欠測</td>
+<td>MCAR</td>
+<td>欠測が他の変数と無関係</td>
+<td>比較的容易</td>
+</tr>
+<tr>
+<td>ランダム欠測</td>
+<td>MAR</td>
+<td>欠測が観測済み変数に依存</td>
+<td>中程度</td>
+</tr>
+<tr>
+<td>非ランダム欠測</td>
+<td>MNAR</td>
+<td>欠測が欠測値自体に依存</td>
+<td>困難</td>
+</tr>
+</tbody>
+</table>
+<p><strong>大規模データでの問題点</strong>：欠測が1%でも数百万件が対象となり、単純除去は情報の大幅な損失を招く</p>
+<h3 id="22-outliers">2.2 外れ値（Outliers）<a class="headerlink" href="#22-outliers" title="Permanent link">&para;</a></h3>
+<p><strong>定義</strong>：他の観測値と著しく乖離した値</p>
+<p><strong>外れ値の種類</strong>
+1. <strong>測定誤差由来</strong>：センサーの誤読、入力ミス → 除去対象
+2. <strong>真の極端値</strong>：不正取引、自然災害 → 保持して分析
+3. <strong>分布の裾</strong>：正規分布から逸脱しているが実在する → 目的による</p>
+<p><strong>検出手法（概要、詳細は後の回で）</strong>
+- 四分位範囲（IQR）法：Q1 − 1.5×IQR ～ Q3 + 1.5×IQR の範囲外
+- z-スコア法：|z| &gt; 3 を外れ値とみなす
+- 多変量外れ値：マハラノビス距離（第6〜7回で詳述）</p>
+<h3 id="23-bias">2.3 偏り（Bias）<a class="headerlink" href="#23-bias" title="Permanent link">&para;</a></h3>
+<p><strong>定義</strong>：データが分析対象の母集団を代表していない状態</p>
+<p><strong>主な偏りの種類</strong></p>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>説明</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>選択バイアス</td>
+<td>収集方法がランダムでない</td>
+<td>オンライン調査はネット利用者に偏る</td>
+</tr>
+<tr>
+<td>生存バイアス</td>
+<td>失敗事例が記録されない</td>
+<td>成功した企業のデータだけ残る</td>
+</tr>
+<tr>
+<td>時間的偏り</td>
+<td>特定期間のデータしかない</td>
+<td>コロナ禍のデータは異常な消費パターン</td>
+</tr>
+<tr>
+<td>確証バイアス</td>
+<td>仮説に合うデータを収集しがち</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>【カードに記入・3分】：Eコマースの購買データで需要予測モデルを作る場合、どのような偏りが発生しうるか考えてください。</p>
+</blockquote>
+<hr />
+<h2 id="3">3. 目的変数と説明変数の定義<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 変数の種類<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>目的変数（y）</strong>：予測・説明したい変数（被説明変数、応答変数とも）</li>
+<li><strong>説明変数（X）</strong>：目的変数を説明するために使う変数（独立変数、特徴量とも）</li>
+</ul>
+<h3 id="32">3.2 定義の原則<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<p><strong>目的変数の決め方</strong>
+1. ビジネス・研究の問いに直結しているか？
+2. 測定可能で定義が明確か？
+3. 予測タイミング（いつ予測したいか）と整合しているか？</p>
+<p><strong>粒度（Granularity）の決め方</strong>
+- <strong>時間粒度</strong>：日次？週次？時間単位？
+- <strong>空間粒度</strong>：店舗単位？地域単位？全国？
+- <strong>対象粒度</strong>：個人？世帯？企業？</p>
+<blockquote>
+<p><strong>粒度の例</strong>：「来週の売上を予測する」場合
+- y = 1週間の総売上 → 週次粒度
+- y = 1日の売上 → 日次粒度（7つの予測が必要）
+粒度が異なれば、説明変数の集計方法も変わる</p>
+</blockquote>
+<h3 id="33-4">3.3 特徴量の設計視点（第4回以降に詳述）<a class="headerlink" href="#33-4" title="Permanent link">&para;</a></h3>
+<p>後半で使う「時間窓特徴量」の例：
+- <strong>移動平均</strong>：過去7日間の平均売上
+- <strong>直近値</strong>：前日の売上
+- <strong>頻度</strong>：過去30日間の購買回数
+- <strong>変化量</strong>：前週比、前年同期比</p>
+<hr />
+<h2 id="4">4. 基盤技術との関連（後半への橋渡し）<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p>本回で学んだ概念が、後半の分析においてどのインフラ課題と結びつくかを予告する。</p>
+<table>
+<thead>
+<tr>
+<th>基盤技術</th>
+<th>本回との関連</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>列指向ストレージ</strong>（第2回）</td>
+<td>説明変数（列）を一括で読み出す。必要な列だけ選ぶことでI/Oを削減</td>
+</tr>
+<tr>
+<td><strong>整合性</strong>（第3回）</td>
+<td>分析対象のスナップショットを固定する。「いつ時点のデータ？」を明確に</td>
+</tr>
+<tr>
+<td><strong>DAG</strong>（第4回）</td>
+<td>前処理→学習→評価の依存関係を可視化。再現可能なパイプライン</td>
+</tr>
+<tr>
+<td><strong>近似アルゴリズム</strong>（第5回）</td>
+<td>品質点検（欠測率・分布確認）を軽量集計で素早く回す</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5">5. 本日のまとめ<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<ol>
+<li>ビッグデータは5V（Volume/Velocity/Variety/Veracity/Value）で特徴づけられる</li>
+<li>品質課題は<strong>欠測・外れ値・偏り</strong>の3種類に整理できる</li>
+<li>分析設計の出発点は<strong>目的変数と粒度の明確な定義</strong></li>
+<li>前処理なき分析は "Garbage In, Garbage Out" に陥る</li>
+</ol>
+<hr />
+<h2 id="6">6. 次回予告<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p>第2回では <strong>列指向ストレージとインデックス構造（B木/LSM木）</strong> を扱う。<br />
+「なぜ必要な列だけ読み出すと速いのか」を物理的な読み書きの観点から理解する。</p>
+<hr />
+<h2 id="_2">事後課題（次回までに）<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>身の回りのデータセット（公開データでも可）を一つ選び、以下を整理してA4半枚程度でまとめること。
+1. 5VのうちどのVが最も顕著か（理由も）
+2. 想定される品質課題（欠測・外れ値・偏り）
+3. もし回帰分析をするとしたら、目的変数と説明変数の候補は何か</p>
+<hr />
+<h2 id="_3">参考文献・資料<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Laney, D. (2001). "3-D Data Management: Controlling Data Volume, Velocity and Variety." Gartner.</li>
+<li>Little, R.J.A., &amp; Rubin, D.B. (2002). <em>Statistical Analysis with Missing Data</em>. Wiley.</li>
+<li>Provost, F., &amp; Fawcett, T. (2013). <em>Data Science for Business</em>. O'Reilly.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="フッター" >
+        
+          
+          <a href="../.." class="md-footer__link md-footer__link--prev" aria-label="前: ホーム">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                前
+              </span>
+              <div class="md-ellipsis">
+                ホーム
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../02/" class="md-footer__link md-footer__link--next" aria-label="次: 第2回 列指向ストレージとインデックス構造">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                次
+              </span>
+              <div class="md-ellipsis">
+                第2回 列指向ストレージとインデックス構造
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1745 @@
+
+<!doctype html>
+<html lang="ja" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="北星学園大学「ビッグデータ分析」授業資料">
+      
+      
+        <meta name="author" content="小野原 彩香">
+      
+      
+        <link rel="canonical" href="https://aonoa68.github.io/bigdata-bunseki/sessions/06/">
+      
+      
+        <link rel="prev" href="../05/">
+      
+      
+        <link rel="next" href="../07/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>第6回 重回帰分析①：モデル構築と係数の解釈 - ビッグデータ分析</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#6-1" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../.." title="ビッグデータ分析" class="md-header__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ビッグデータ分析
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第6回 重回帰分析①：モデル構築と係数の解釈
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ダークモードに切り替え"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切り替え" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ライトモードに切り替え"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切り替え" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ビッグデータ分析" class="md-nav__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ビッグデータ分析
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    前半：ビッグデータ基盤技術
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    前半：ビッグデータ基盤技術
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第1回 5Vと品質課題・変数定義
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第2回 列指向ストレージとインデックス構造
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第3回 CAP定理と整合性モデル
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第4回 DAGとウィンドウ関数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第5回 近似アルゴリズム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    後半：目的関数に基づく多変量解析
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    後半：目的関数に基づく多変量解析
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第6回 重回帰分析①：モデル構築と係数の解釈
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第6回 重回帰分析①：モデル構築と係数の解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 単回帰から重回帰へ
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 単回帰から重回帰へ">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 単回帰モデルの復習
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 重回帰モデルへの拡張
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-ols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 最小二乗法（OLS）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 最小二乗法（OLS）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-rss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 目的関数：残差二乗和（RSS）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 解析解の導出
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-olsgauss-markov" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 OLSの仮定（Gauss-Markov定理）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 偏回帰係数の解釈
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 偏回帰係数の解釈">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 偏回帰係数とは
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 標準化回帰係数（標準化 β）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 解釈上の注意
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. モデルの評価指標
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. モデルの評価指標">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-r2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 決定係数 R²
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-aic-bic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 情報量基準（AIC, BIC）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 時間窓特徴量を含む重回帰の設計
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 時間窓特徴量を含む重回帰の設計">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 第4回で生成した特徴量の利用
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 特徴量追加の手順（後方選択的アプローチ）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 基盤リンクの整理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題（理論エッセイ第1問の準備）
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第7回 重回帰分析②：モデル診断と変数選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第8回 PCA①：分散最大化による次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第9回 PCA②：大規模データへの対応とバイプロット解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第10回 k-means①：クラスタ内分散最小化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第11回 k-means②：スケール対応とクラスタ数の選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第12回 PLS①：共分散最大化による予測と次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第13回 PLS②：変数重要度と交差検証
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第14回 統合・最終：目的関数の比較と手法選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 単回帰から重回帰へ
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 単回帰から重回帰へ">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 単回帰モデルの復習
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 重回帰モデルへの拡張
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-ols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 最小二乗法（OLS）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 最小二乗法（OLS）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-rss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 目的関数：残差二乗和（RSS）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 解析解の導出
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-olsgauss-markov" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 OLSの仮定（Gauss-Markov定理）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 偏回帰係数の解釈
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 偏回帰係数の解釈">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 偏回帰係数とは
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 標準化回帰係数（標準化 β）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 解釈上の注意
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. モデルの評価指標
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. モデルの評価指標">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-r2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 決定係数 R²
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-aic-bic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 情報量基準（AIC, BIC）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 時間窓特徴量を含む重回帰の設計
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 時間窓特徴量を含む重回帰の設計">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 第4回で生成した特徴量の利用
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 特徴量追加の手順（後方選択的アプローチ）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 基盤リンクの整理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題（理論エッセイ第1問の準備）
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="6-1">第6回　重回帰分析①：モデル構築と係数の解釈<a class="headerlink" href="#6-1" title="Permanent link">&para;</a></h1>
+<h2 id="_1">本日の到達目標<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>残差二乗和の最小化（最小二乗法）の原理を数式で説明できる</li>
+<li>偏回帰係数の意味を解釈できる</li>
+<li>第4回で設計した時間窓特徴量を含む重回帰モデルを構築する流れを説明できる</li>
+<li><strong>発展</strong>：正規方程式 <span class="arithmatex">\(\mathbf{X}^T\mathbf{X}\boldsymbol{\beta} = \mathbf{X}^T\mathbf{y}\)</span> を自分で導き、偏回帰係数が「他を固定した効果」と読める理由を説明できる</li>
+</ul>
+<hr />
+<h2 id="1">1. 単回帰から重回帰へ<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="11">1.1 単回帰モデルの復習<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<p><strong>モデル式</strong>：</p>
+<div class="arithmatex">\[y = \beta_0 + \beta_1 x_1 + \varepsilon\]</div>
+<ul>
+<li><span class="arithmatex">\(y\)</span>：目的変数</li>
+<li><span class="arithmatex">\(x_1\)</span>：説明変数</li>
+<li><span class="arithmatex">\(\beta_0\)</span>：切片（intercept）</li>
+<li><span class="arithmatex">\(\beta_1\)</span>：回帰係数（傾き）</li>
+<li><span class="arithmatex">\(\varepsilon\)</span>：誤差項（<span class="arithmatex">\(\varepsilon \sim N(0, \sigma^2)\)</span> を仮定）</li>
+</ul>
+<p><strong>目標</strong>：<span class="arithmatex">\(y\)</span> を最もよく予測する <span class="arithmatex">\(\beta_0, \beta_1\)</span> を求める</p>
+<h3 id="12">1.2 重回帰モデルへの拡張<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<p>複数の説明変数 <span class="arithmatex">\(x_1, x_2, \ldots, x_p\)</span> を使う：</p>
+<div class="arithmatex">\[y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \cdots + \beta_p x_p + \varepsilon\]</div>
+<p><strong>行列表現</strong>（<span class="arithmatex">\(n\)</span> 観測、<span class="arithmatex">\(p\)</span> 変数）：</p>
+<div class="arithmatex">\[\mathbf{y} = \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\varepsilon}\]</div>
+<div class="arithmatex">\[\mathbf{y} = \begin{pmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{pmatrix}, \quad
+\mathbf{X} = \begin{pmatrix} 1 &amp; x_{11} &amp; \cdots &amp; x_{1p} \\ 1 &amp; x_{21} &amp; \cdots &amp; x_{2p} \\ \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\ 1 &amp; x_{n1} &amp; \cdots &amp; x_{np} \end{pmatrix}, \quad
+\boldsymbol{\beta} = \begin{pmatrix} \beta_0 \\ \beta_1 \\ \vdots \\ \beta_p \end{pmatrix}\]</div>
+<hr />
+<h2 id="2-ols">2. 最小二乗法（OLS）<a class="headerlink" href="#2-ols" title="Permanent link">&para;</a></h2>
+<h3 id="21-rss">2.1 目的関数：残差二乗和（RSS）<a class="headerlink" href="#21-rss" title="Permanent link">&para;</a></h3>
+<p><strong>残差</strong>：実測値と予測値の差  <span class="arithmatex">\(e_i = y_i - \hat{y}_i\)</span></p>
+<p><strong>残差二乗和</strong>（Residual Sum of Squares）：</p>
+<div class="arithmatex">\[RSS = \sum_{i=1}^{n} e_i^2 = \sum_{i=1}^{n} (y_i - \hat{y}_i)^2 = \|\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\|^2\]</div>
+<p><strong>なぜ「二乗」か？</strong>
+- 正負の残差が相殺されない
+- 大きな残差ほど強く罰則を与える（滑らかで微分可能）</p>
+<blockquote>
+<p>【カードに記入・3分】：絶対値の和（MAE: <span class="arithmatex">\(\sum |e_i|\)</span>）ではなく二乗和を使う理由を数学的・実用的観点から考えてください。</p>
+</blockquote>
+<h3 id="22">2.2 解析解の導出<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<p>RSS を <span class="arithmatex">\(\boldsymbol{\beta}\)</span> で微分してゼロとおく（<strong>正規方程式</strong>）：</p>
+<div class="arithmatex">\[\frac{\partial RSS}{\partial \boldsymbol{\beta}} = -2\mathbf{X}^T(\mathbf{y} - \mathbf{X}\boldsymbol{\beta}) = \mathbf{0}\]</div>
+<div class="arithmatex">\[\mathbf{X}^T\mathbf{X}\boldsymbol{\beta} = \mathbf{X}^T\mathbf{y}\]</div>
+<p><strong>OLS推定量</strong>（<span class="arithmatex">\(\mathbf{X}^T\mathbf{X}\)</span> が正則行列のとき）：</p>
+<div class="arithmatex">\[\hat{\boldsymbol{\beta}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}\]</div>
+<details open="open">
+<summary><strong>導出①</strong>：正規方程式はどこから来るのか</summary>
+<p>RSS を行列で展開します。<span class="arithmatex">\(\boldsymbol{\beta}\)</span> について整理するのが目的です。</p>
+<div class="arithmatex">\[RSS(\boldsymbol{\beta}) = (\mathbf{y} - \mathbf{X}\boldsymbol{\beta})^T(\mathbf{y} - \mathbf{X}\boldsymbol{\beta}) = \mathbf{y}^T\mathbf{y} - 2\boldsymbol{\beta}^T\mathbf{X}^T\mathbf{y} + \boldsymbol{\beta}^T\mathbf{X}^T\mathbf{X}\boldsymbol{\beta}\]</div>
+<p><span class="arithmatex">\(\boldsymbol{\beta}\)</span> で微分してゼロとおきます。</p>
+<div class="arithmatex">\[\frac{\partial RSS}{\partial \boldsymbol{\beta}} = -2\mathbf{X}^T\mathbf{y} + 2\mathbf{X}^T\mathbf{X}\boldsymbol{\beta} = \mathbf{0} \quad\Longrightarrow\quad \mathbf{X}^T\mathbf{X}\boldsymbol{\beta} = \mathbf{X}^T\mathbf{y}\]</div>
+<p><strong>なぜこれが「最小」だと言えるのか。</strong> <span class="arithmatex">\(RSS\)</span> は <span class="arithmatex">\(\boldsymbol{\beta}\)</span> の二次式で、二次の項の係数行列 <span class="arithmatex">\(\mathbf{X}^T\mathbf{X}\)</span> は半正定値です（任意の <span class="arithmatex">\(\mathbf{a}\)</span> について <span class="arithmatex">\(\mathbf{a}^T\mathbf{X}^T\mathbf{X}\mathbf{a} = \|\mathbf{X}\mathbf{a}\|^2 \geq 0\)</span>）。下に凸なので、微分がゼロになる点が最小点です。</p>
+<p><strong>幾何的な意味。</strong> 正規方程式は次のように書き直せます。</p>
+<div class="arithmatex">\[\mathbf{X}^T(\mathbf{y} - \mathbf{X}\hat{\boldsymbol{\beta}}) = \mathbf{X}^T\mathbf{e} = \mathbf{0}\]</div>
+<p>つまり<strong>残差ベクトル <span class="arithmatex">\(\mathbf{e}\)</span> が <span class="arithmatex">\(\mathbf{X}\)</span> のすべての列と直交する</strong>。予測値 <span class="arithmatex">\(\hat{\mathbf{y}} = \mathbf{X}\hat{\boldsymbol{\beta}}\)</span> は、<span class="arithmatex">\(\mathbf{y}\)</span> を「<span class="arithmatex">\(\mathbf{X}\)</span> の列が張る空間」へ真下に落とした点（直交射影）です。最小二乗法とは、垂線を下ろす操作のことです。</p>
+<p>切片の列（すべて1）も <span class="arithmatex">\(\mathbf{X}\)</span> に含まれているので、<span class="arithmatex">\(\mathbf{X}^T\mathbf{e} = \mathbf{0}\)</span> の1行目から <span class="arithmatex">\(\sum_i e_i = 0\)</span> が出ます。<strong>残差の和が必ずゼロになるのは偶然ではなく、切片を入れたことの帰結</strong>です。</p>
+<p><strong>使った数学</strong>：ベクトルによる微分、二次形式の正負、内積と直交（線形代数）。行列微分の公式そのものの証明はこの授業では扱いません。</p>
+</details>
+<h3 id="23-olsgauss-markov">2.3 OLSの仮定（Gauss-Markov定理）<a class="headerlink" href="#23-olsgauss-markov" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>仮定</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>線形性</td>
+<td><span class="arithmatex">\(y\)</span> と <span class="arithmatex">\(X\)</span> の関係が線形</td>
+</tr>
+<tr>
+<td>厳密外生性</td>
+<td><span class="arithmatex">\(E[\varepsilon \| X] = 0\)</span>（誤差は説明変数と無相関）</td>
+</tr>
+<tr>
+<td>等分散性</td>
+<td><span class="arithmatex">\(\text{Var}(\varepsilon_i) = \sigma^2\)</span>（全観測で一定）</td>
+</tr>
+<tr>
+<td>無自己相関</td>
+<td><span class="arithmatex">\(\text{Cov}(\varepsilon_i, \varepsilon_j) = 0\)</span>（i ≠ j）</td>
+</tr>
+<tr>
+<td>多重共線性なし</td>
+<td><span class="arithmatex">\(X\)</span> の列が線形独立（逆行列が存在する）</td>
+</tr>
+</tbody>
+</table>
+<p>これらが成立するとき、OLS推定量は<strong>BLUE</strong>（Best Linear Unbiased Estimator）</p>
+<hr />
+<h2 id="3">3. 偏回帰係数の解釈<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 偏回帰係数とは<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<p><span class="arithmatex">\(\hat{\beta}_j\)</span>：他の説明変数を<strong>すべて固定した状態で</strong> <span class="arithmatex">\(x_j\)</span> が1単位増加したときの <span class="arithmatex">\(y\)</span> の変化量</p>
+<p><strong>例（日次売上の予測）</strong>：</p>
+<div class="arithmatex">\[\hat{y} = 500 + 0.8 \times \text{移動平均7日} - 120 \times \text{降雨ダミー} + 30 \times \text{気温}\]</div>
+<table>
+<thead>
+<tr>
+<th>係数</th>
+<th>解釈</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.8</td>
+<td>過去7日平均売上が1万円増えると、今日の売上は0.8万円増える（他の変数固定）</td>
+</tr>
+<tr>
+<td>-120</td>
+<td>雨の日は晴れの日より120千円低い（他の変数固定）</td>
+</tr>
+<tr>
+<td>30</td>
+<td>気温が1度上がると30千円増える（他の変数固定）</td>
+</tr>
+</tbody>
+</table>
+<details open="open">
+<summary><strong>導出②</strong>：なぜ「他の変数を固定したときの効果」と読めるのか</summary>
+<p>「他を固定する」と言葉で書いてありますが、実際にデータを固定したわけではありません。式の上で何が起きているかを見ます。</p>
+<p><span class="arithmatex">\(x_j\)</span> を<strong>他のすべての説明変数で回帰</strong>し、その残差を <span class="arithmatex">\(\mathbf{r}_j\)</span> とします。</p>
+<div class="arithmatex">\[\mathbf{r}_j = \mathbf{x}_j - (\text{他の変数で説明できる部分})\]</div>
+<p><span class="arithmatex">\(\mathbf{r}_j\)</span> は、導出①の直交性から<strong>他のすべての説明変数と直交</strong>します。つまり「他の変数では説明しきれない、<span class="arithmatex">\(x_j\)</span> だけが持っている変動」です。</p>
+<p>このとき、重回帰で得られる <span class="arithmatex">\(\hat{\beta}_j\)</span> は、<span class="arithmatex">\(\mathbf{y}\)</span> を <span class="arithmatex">\(\mathbf{r}_j\)</span> <strong>だけ</strong>に単回帰した傾きと一致します。</p>
+<div class="arithmatex">\[\hat{\beta}_j = \frac{\mathbf{r}_j^T\mathbf{y}}{\mathbf{r}_j^T\mathbf{r}_j}\]</div>
+<p>だから「他の変数と重なる情報を取り除いたうえでの <span class="arithmatex">\(x_j\)</span> の効果」と読めるのです。言い換えの根拠がこの式です。</p>
+<p><strong>第7回への伏線</strong>：分母が <span class="arithmatex">\(\mathbf{r}_j^T\mathbf{r}_j\)</span>、つまり<strong>残差のばらつき</strong>です。<span class="arithmatex">\(x_j\)</span> が他の変数とよく似ていると <span class="arithmatex">\(\mathbf{r}_j\)</span> はほとんどゼロになり、分母が小さくなって <span class="arithmatex">\(\hat{\beta}_j\)</span> は不安定になります。これが多重共線性の正体で、次回の VIF はこの量を測っています。</p>
+<p><strong>使った数学</strong>：直交射影と残差（線形代数）。この関係の一般的な証明（Frisch–Waugh–Lovell の定理）はこの授業では扱いません。</p>
+</details>
+<h3 id="32">3.2 標準化回帰係数（標準化 β）<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<p>説明変数の単位が異なる場合、係数の大小を直接比較できない。</p>
+<p>→ 説明変数をすべて<strong>標準化</strong>（平均0・分散1）してから推定した係数 = <strong>標準化回帰係数</strong></p>
+<p>標準化 β が大きい説明変数ほど、目的変数への「相対的な影響力」が大きい</p>
+<h3 id="33">3.3 解釈上の注意<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<ul>
+<li>相関と因果は別物：<span class="arithmatex">\(\hat{\beta}_j \neq 0\)</span> は「<span class="arithmatex">\(x_j\)</span> が <span class="arithmatex">\(y\)</span> に影響する」ことを<strong>証明しない</strong></li>
+<li>共線性（説明変数間の強い相関）があると係数の推定が不安定になる（→第7回で詳述）</li>
+<li>モデルに含めていない変数（交絡因子）があると係数が偏る（<strong>交絡バイアス</strong>）</li>
+</ul>
+<hr />
+<h2 id="4">4. モデルの評価指標<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<h3 id="41-r2">4.1 決定係数 R²<a class="headerlink" href="#41-r2" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[R^2 = 1 - \frac{RSS}{TSS} = 1 - \frac{\sum(y_i - \hat{y}_i)^2}{\sum(y_i - \bar{y})^2}\]</div>
+<ul>
+<li><span class="arithmatex">\(TSS\)</span>：全変動（目的変数の分散に比例）</li>
+<li><span class="arithmatex">\(0 \leq R^2 \leq 1\)</span>：1に近いほどモデルの当てはまりが良い</li>
+</ul>
+<p><strong>注意</strong>：変数を追加するほど <span class="arithmatex">\(R^2\)</span> は単調増加 → 変数増加を罰則する<strong>調整済み <span class="arithmatex">\(R^2\)</span></strong> を使う</p>
+<div class="arithmatex">\[R^2_{\text{adj}} = 1 - \frac{RSS/(n-p-1)}{TSS/(n-1)}\]</div>
+<details open="open">
+<summary><strong>導出③</strong>：変数を足すと <span class="arithmatex">\(R^2\)</span> が「必ず」上がる理由</summary>
+<p>「単調増加」は経験則ではなく、最小化という操作そのものから出ます。</p>
+<p>変数 <span class="arithmatex">\(x_1, \ldots, x_p\)</span> のモデルの最小残差二乗和を <span class="arithmatex">\(RSS_p\)</span> とします。ここに <span class="arithmatex">\(x_{p+1}\)</span> を加えたモデルを考えます。新しいモデルでも、<span class="arithmatex">\(\beta_{p+1} = 0\)</span> とおけば元のモデルとまったく同じ予測ができます。つまり<strong>元の <span class="arithmatex">\(RSS_p\)</span> は新しいモデルでも達成可能な値</strong>です。</p>
+<p>新しいモデルの <span class="arithmatex">\(RSS_{p+1}\)</span> はその達成可能な値すべての中の<strong>最小値</strong>ですから、</p>
+<div class="arithmatex">\[RSS_{p+1} \leq RSS_p\]</div>
+<p><span class="arithmatex">\(TSS\)</span> は <span class="arithmatex">\(\mathbf{y}\)</span> だけで決まり変わらないので、<span class="arithmatex">\(R^2 = 1 - RSS/TSS\)</span> は下がりません。</p>
+<p><strong>ここが重要です。</strong> 追加した変数が意味のない乱数列であっても、偶然の当てはまりがある限り <span class="arithmatex">\(RSS\)</span> はわずかに下がります。<strong><span class="arithmatex">\(R^2\)</span> が上がったことは、その変数が役に立った証拠になりません。</strong></p>
+<p>だから分母に自由度を入れて「変数1つあたりどれだけ減ったか」を見る調整済み <span class="arithmatex">\(R^2\)</span> や、罰則項を足す AIC・BIC が必要になります。</p>
+<p>この「選べる範囲が広がれば最小値は下がらない」という論法は、第11回のクラスタ数 <span class="arithmatex">\(k\)</span>、第13回の PLS 成分数 <span class="arithmatex">\(A\)</span> でもそのまま使います。</p>
+<p><strong>使った数学</strong>：最小値の定義（達成可能な値の集合が大きくなれば最小値は下がらない）。</p>
+</details>
+<h3 id="42-aic-bic">4.2 情報量基準（AIC, BIC）<a class="headerlink" href="#42-aic-bic" title="Permanent link">&para;</a></h3>
+<p>変数選択に使う指標（小さいほど良い）：</p>
+<div class="arithmatex">\[AIC = n \ln(RSS/n) + 2(p+1)\]</div>
+<div class="arithmatex">\[BIC = n \ln(RSS/n) + (p+1)\ln(n)\]</div>
+<p>BICは変数数への罰則がより厳しく、より簡潔なモデルを選ぶ傾向がある。</p>
+<hr />
+<h2 id="5">5. 時間窓特徴量を含む重回帰の設計<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<h3 id="51-4">5.1 第4回で生成した特徴量の利用<a class="headerlink" href="#51-4" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>データ例（日次売上予測）:
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>y: 今日の売上
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>x1: 移動平均7日（第4回のウィンドウ集計）
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>x2: 移動平均30日
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>x3: 直近値（前日売上）
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>x4: 頻度30日（30日間の来店頻度）
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>x5: 降雨ダミー（0/1）
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>x6: 気温
+</code></pre></div>
+<h3 id="52">5.2 特徴量追加の手順（後方選択的アプローチ）<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ステップ1: y ~ x1 のみでモデル構築、AICを記録
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ステップ2: y ~ x1 + x2 でモデル構築、AICを比較
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>ステップ3: AICが改善すれば x2 を採用、改善しなければ棄却
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>...繰り返す
+</code></pre></div>
+<p><strong>列指向ストレージとの接続</strong>：変数を1列ずつ追加する反復試行が列指向で効率化される（第2回）</p>
+<hr />
+<h2 id="6">6. 基盤リンクの整理<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>基盤概念</th>
+<th>本回での役割</th>
+<th>具体的な使い方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列指向</td>
+<td>特徴量列を高速抽出して反復学習</td>
+<td>変数追加のたびに1列だけ追加読み込み</td>
+</tr>
+<tr>
+<td>整合性</td>
+<td>学習データ固定で推定の再現性</td>
+<td>スナップショットで同じデータを繰り返し使う</td>
+</tr>
+<tr>
+<td>DAG</td>
+<td>前処理→学習→評価をパイプライン化</td>
+<td>AIC比較実験をDAGで管理</td>
+</tr>
+<tr>
+<td>近似</td>
+<td>相関・分布の粗い確認で候補絞り</td>
+<td>HLLでカーディナリティ確認後に精密計算</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7">7. 本日のまとめ<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ol>
+<li>重回帰分析は <strong>残差二乗和（RSS）の最小化</strong>により <span class="arithmatex">\(\hat{\boldsymbol{\beta}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}\)</span> を求める</li>
+<li><strong>偏回帰係数</strong>は「他の変数を固定した場合の1単位変化の影響」</li>
+<li>モデル評価には <span class="arithmatex">\(R^2\)</span>（当てはまり）と AIC/BIC（変数選択）を使い分ける</li>
+<li>時間窓特徴量を含む場合も基本的な枠組みは同じ</li>
+</ol>
+<hr />
+<h2 id="_2">次回予告<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>第7回では <strong>重回帰分析②</strong>：多重共線性（VIF）と残差分析によるモデル診断を扱う。<br />
+変数選択の試行錯誤を列指向ストレージとDAGで効率化する方法も合わせて学ぶ。</p>
+<hr />
+<h2 id="1_1">事後課題（理論エッセイ第1問の準備）<a class="headerlink" href="#1_1" title="Permanent link">&para;</a></h2>
+<p>以下の問いに答えること（A4半枚）：</p>
+<p>OLS推定量 <span class="arithmatex">\(\hat{\boldsymbol{\beta}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}\)</span> について：
+1. この式が成立するための条件は何か（行列として）
+2. 説明変数が1つ（単回帰）の場合、この式を展開すると高校で習った「最小二乗直線」の式になることを確認せよ</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="フッター" >
+        
+          
+          <a href="../05/" class="md-footer__link md-footer__link--prev" aria-label="前: 第5回 近似アルゴリズム">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                前
+              </span>
+              <div class="md-ellipsis">
+                第5回 近似アルゴリズム
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../07/" class="md-footer__link md-footer__link--next" aria-label="次: 第7回 重回帰分析②：モデル診断と変数選択">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                次
+              </span>
+              <div class="md-ellipsis">
+                第7回 重回帰分析②：モデル診断と変数選択
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

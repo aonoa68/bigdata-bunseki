@@ -1,0 +1,1662 @@
+
+<!doctype html>
+<html lang="ja" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="北星学園大学「ビッグデータ分析」授業資料">
+      
+      
+        <meta name="author" content="小野原 彩香">
+      
+      
+        <link rel="canonical" href="https://aonoa68.github.io/bigdata-bunseki/sessions/11/">
+      
+      
+        <link rel="prev" href="../10/">
+      
+      
+        <link rel="next" href="../12/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>第11回 k-means②：スケール対応とクラスタ数の選択 - ビッグデータ分析</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#11-k-means2" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../.." title="ビッグデータ分析" class="md-header__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ビッグデータ分析
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第11回 k-means②：スケール対応とクラスタ数の選択
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ダークモードに切り替え"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切り替え" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ライトモードに切り替え"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切り替え" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ビッグデータ分析" class="md-nav__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ビッグデータ分析
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    前半：ビッグデータ基盤技術
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    前半：ビッグデータ基盤技術
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第1回 5Vと品質課題・変数定義
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第2回 列指向ストレージとインデックス構造
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第3回 CAP定理と整合性モデル
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第4回 DAGとウィンドウ関数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第5回 近似アルゴリズム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    後半：目的関数に基づく多変量解析
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    後半：目的関数に基づく多変量解析
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第6回 重回帰分析①：モデル構築と係数の解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第7回 重回帰分析②：モデル診断と変数選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第8回 PCA①：分散最大化による次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第9回 PCA②：大規模データへの対応とバイプロット解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第10回 k-means①：クラスタ内分散最小化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第11回 k-means②：スケール対応とクラスタ数の選択
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第11回 k-means②：スケール対応とクラスタ数の選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 初期値依存性の問題
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 初期値依存性の問題">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 ランダム初期化の落とし穴
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-k-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 k-means++ による初期化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-k-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. ミニバッチ k-means
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. ミニバッチ k-means">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-k-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 標準 k-means の計算量の問題
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-k-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 ミニバッチ k-means のアルゴリズム
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-k-means-vs-k-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 通常 k-means vs ミニバッチ k-means
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-k" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. クラスタ数 k の選択
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. クラスタ数 k の選択">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-elbow-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 エルボー法（Elbow Method）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-silhouette-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 シルエット分析（Silhouette Analysis）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 シルエットプロット
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 その他の指標（参考）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 再現実験のための乱数シード管理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 基盤リンクの整理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第12回 PLS①：共分散最大化による予測と次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第13回 PLS②：変数重要度と交差検証
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第14回 統合・最終：目的関数の比較と手法選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 初期値依存性の問題
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 初期値依存性の問題">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 ランダム初期化の落とし穴
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-k-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 k-means++ による初期化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-k-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. ミニバッチ k-means
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. ミニバッチ k-means">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-k-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 標準 k-means の計算量の問題
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-k-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 ミニバッチ k-means のアルゴリズム
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-k-means-vs-k-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 通常 k-means vs ミニバッチ k-means
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-k" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. クラスタ数 k の選択
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. クラスタ数 k の選択">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-elbow-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 エルボー法（Elbow Method）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-silhouette-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 シルエット分析（Silhouette Analysis）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 シルエットプロット
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 その他の指標（参考）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 再現実験のための乱数シード管理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 基盤リンクの整理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="11-k-means2">第11回　k-means②：スケール対応とクラスタ数の選択<a class="headerlink" href="#11-k-means2" title="Permanent link">&para;</a></h1>
+<h2 id="_1">本日の到達目標<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>初期値依存性の問題と k-means++ による対処法を説明できる</li>
+<li>ミニバッチ k-means のアルゴリズムと通常 k-means との精度/速度トレードオフを説明できる</li>
+<li>シルエット分析でクラスタ数を選択する手順を説明できる</li>
+<li><strong>発展</strong>：WCSS が <span class="arithmatex">\(k\)</span> について単調に減ることを示し、だからこそ WCSS 最小化では <span class="arithmatex">\(k\)</span> を決められない理由を説明できる</li>
+</ul>
+<hr />
+<h2 id="1">1. 初期値依存性の問題<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="11">1.1 ランダム初期化の落とし穴<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<p>Lloyd's アルゴリズム（第10回）は初期重心の選び方によって最終結果が異なる。</p>
+<p><strong>最悪ケースの例</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>真のクラスタ構造:    ランダム初期化（悪い例）:
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>● ● ▲ ▲           ×    ×    ←初期重心が近い
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>● ●   ▲ ▲         ↓
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>● ●    ▲▲          ●●●▲▲▲  ←誤った割り当てで収束
+</code></pre></div>
+<p>局所最適解に陥ることがある → <strong>大域最適は保証されない</strong></p>
+<h3 id="12-k-means">1.2 k-means++ による初期化<a class="headerlink" href="#12-k-means" title="Permanent link">&para;</a></h3>
+<p><strong>アルゴリズム</strong>（Arthur &amp; Vassilvitskii, 2007）：</p>
+<ol>
+<li>一様ランダムに1点を選んで最初の重心 <span class="arithmatex">\(\mu_1\)</span> とする</li>
+<li>各データ点 <span class="arithmatex">\(x_i\)</span> について、最も近い既存重心との距離 <span class="arithmatex">\(D(x_i)\)</span> を計算</li>
+<li>確率 <span class="arithmatex">\(\propto D(x_i)^2\)</span> でデータ点を選び、次の重心にする</li>
+<li><span class="arithmatex">\(k\)</span> 個の重心が決まるまで繰り返す</li>
+</ol>
+<p><strong>直観</strong>：既存の重心から「遠いデータ点」ほど次の重心に選ばれやすい<br />
+→ 初期重心が互いに離れた良い配置になる</p>
+<p><strong>理論的保証</strong>：k-means++ の期待WCSSは最適解の <span class="arithmatex">\(O(\log k)\)</span> 倍以内</p>
+<details open="open">
+<summary><strong>導出①</strong>：なぜ <span class="arithmatex">\(D\)</span> ではなく <span class="arithmatex">\(D^2\)</span> に比例させるのか</summary>
+<p>一様ランダムに初期重心を選ぶと何が起きるかから考えます。点が密集した塊が1つ、離れた小さな塊が1つあるとき、一様に選べば<strong>大きい塊から2つとも選ばれる確率が高い</strong>。すると密集塊に重心が2つ入り、小さい塊には1つも入りません。第10回の導出②より反復は改善方向にしか動かないので、この配置から抜け出せません。</p>
+<p>k-means++ は、既存の重心からの最近距離 <span class="arithmatex">\(D(\mathbf{x})\)</span> を使い、確率</p>
+<div class="arithmatex">\[\Pr(\mathbf{x} \text{ が次の重心}) = \frac{D(\mathbf{x})^2}{\sum_{\mathbf{x}'} D(\mathbf{x}')^2}\]</div>
+<p>で選びます。ここで指数が2であることには理由があります。目的関数 WCSS は</p>
+<div class="arithmatex">\[WCSS = \sum_i \|\mathbf{x}_i - \boldsymbol{\mu}_{c_i}\|^2\]</div>
+<p>でした。いま重心が決まっている途中段階では、点 <span class="arithmatex">\(\mathbf{x}\)</span> が WCSS に与えている寄与はちょうど <span class="arithmatex">\(D(\mathbf{x})^2\)</span> です。つまり分子の <span class="arithmatex">\(D(\mathbf{x})^2\)</span> は、<strong>その点が現在いくら「損」を出しているか</strong>そのものです。</p>
+<div class="arithmatex">\[\Pr(\mathbf{x}) = \frac{\mathbf{x} \text{ の WCSS への寄与}}{\text{WCSS 全体}}\]</div>
+<p><strong>いま最も損を出している点ほど、次の重心に選ばれやすい</strong>。目的関数と同じ尺度で重み付けしているので、<span class="arithmatex">\(D\)</span> の1乗でも3乗でもなく2乗なのです。第10回で「WCSS は二乗和である」と決めたことが、ここに効いています。</p>
+<p><strong>この授業で扱う範囲外</strong>：期待 WCSS が最適解の <span class="arithmatex">\(O(\log k)\)</span> 倍以内に収まるという保証の証明。結果だけを使います。</p>
+<p><strong>使った数学</strong>：確率の重み付け、目的関数との対応。</p>
+</details>
+<blockquote>
+<p>【カードに記入・3分】：k-means++ の確率 <span class="arithmatex">\(\propto D^2\)</span> で選ぶことで、どのような状況を回避できますか？</p>
+</blockquote>
+<hr />
+<h2 id="2-k-means">2. ミニバッチ k-means<a class="headerlink" href="#2-k-means" title="Permanent link">&para;</a></h2>
+<h3 id="21-k-means">2.1 標準 k-means の計算量の問題<a class="headerlink" href="#21-k-means" title="Permanent link">&para;</a></h3>
+<p><span class="arithmatex">\(n = 10^7\)</span>、<span class="arithmatex">\(d = 10\)</span>（PCA後の次元）、<span class="arithmatex">\(k = 5\)</span> の場合：
+- 1反復 = <span class="arithmatex">\(O(nkd) = O(5 \times 10^8)\)</span> の距離計算
+- 収束まで50反復とすると <span class="arithmatex">\(2.5 \times 10^{10}\)</span> の演算 → 数分〜数十分</p>
+<h3 id="22-k-means">2.2 ミニバッチ k-means のアルゴリズム<a class="headerlink" href="#22-k-means" title="Permanent link">&para;</a></h3>
+<p><strong>基本アイデア</strong>：全データを毎回使わず、ランダムにサンプリングした <strong>ミニバッチ</strong>（例：1000件）で更新する。</p>
+<p><strong>アルゴリズム</strong>：
+1. ミニバッチ <span class="arithmatex">\(B \subset \{1, \ldots, n\}\)</span> をランダムサンプリング（<span class="arithmatex">\(|B| \ll n\)</span>）
+2. <span class="arithmatex">\(B\)</span> の各点を最近傍重心に割り当て
+3. 重心を「指数移動平均的」に更新：
+   $<span class="arithmatex">\(\boldsymbol{\mu}_j \leftarrow \boldsymbol{\mu}_j + \eta (x_i - \boldsymbol{\mu}_j)\)</span>$
+   （<span class="arithmatex">\(x_i\)</span> はクラスタ <span class="arithmatex">\(j\)</span> に割り当てられた <span class="arithmatex">\(B\)</span> 内の点）
+4. 収束まで繰り返す</p>
+<p><strong>計算量</strong>：<span class="arithmatex">\(O(T \cdot b \cdot k \cdot d)\)</span> — <span class="arithmatex">\(b = |B|\)</span> がミニバッチサイズ</p>
+<h3 id="23-k-means-vs-k-means">2.3 通常 k-means vs ミニバッチ k-means<a class="headerlink" href="#23-k-means-vs-k-means" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>観点</th>
+<th>通常 k-means</th>
+<th>ミニバッチ k-means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1反復のコスト</td>
+<td><span class="arithmatex">\(O(nkd)\)</span></td>
+<td><span class="arithmatex">\(O(bkd)\)</span>（<span class="arithmatex">\(b \ll n\)</span>）</td>
+</tr>
+<tr>
+<td>WCSS精度</td>
+<td>高い</td>
+<td>やや高い（通常数%の劣化）</td>
+</tr>
+<tr>
+<td>収束速度</td>
+<td>遅い</td>
+<td>速い</td>
+</tr>
+<tr>
+<td>適用場面</td>
+<td><span class="arithmatex">\(n\)</span> が中規模</td>
+<td><span class="arithmatex">\(n\)</span> が大規模（<span class="arithmatex">\(10^6\)</span>以上）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>列指向ストレージとの接続</strong>：ミニバッチでは毎回全行ではなく一部の行を読む。行指向だと各行全列を読む必要があるが、列指向ならミニバッチで必要な列だけを部分読みできる（行選択と列選択の組み合わせ）。</p>
+<hr />
+<h2 id="3-k">3. クラスタ数 k の選択<a class="headerlink" href="#3-k" title="Permanent link">&para;</a></h2>
+<h3 id="31-elbow-method">3.1 エルボー法（Elbow Method）<a class="headerlink" href="#31-elbow-method" title="Permanent link">&para;</a></h3>
+<p><strong>手順</strong>：<span class="arithmatex">\(k = 1, 2, \ldots, K_{\max}\)</span> に対して WCSS を計算し、グラフを描く</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>WCSS ↑
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>     |×
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>     |  ×
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>     |    ×  ← ここが &quot;肘&quot;（急激な減少が緩やかになる点）
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>     |      ×  ×  ×
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>     ├──────────────→ k
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>          1  2  3  4  5
+</code></pre></div>
+<p><strong>問題点</strong>：実際のデータでは「肘」が曖昧なことが多い → より客観的な指標が必要</p>
+<details open="open">
+<summary><strong>導出②</strong>：WCSS 最小化では <span class="arithmatex">\(k\)</span> を決められない（<span class="arithmatex">\(k\)</span> について単調に減るから）</summary>
+<p>エルボー法が「最小値」ではなく「折れ曲がり」を探すのには理由があります。</p>
+<p><span class="arithmatex">\(k\)</span> 個に分けた最適な分割の WCSS を <span class="arithmatex">\(W(k)\)</span> とします。<span class="arithmatex">\(k+1\)</span> 個に分けるとき、<strong><span class="arithmatex">\(k\)</span> 個のときの分割のどれか1つを2つに割る</strong>という分け方が必ず作れます。点を2つの側に分けたそれぞれの平方和の合計は、第10回の導出①より、1つの重心でまとめたときの平方和以下です（重心が2つに増えて、それぞれが自分の側の平均になるため）。</p>
+<p>つまり <span class="arithmatex">\(k+1\)</span> 個での<strong>達成可能な値</strong>の中に <span class="arithmatex">\(W(k)\)</span> 以下のものが必ずあり、<span class="arithmatex">\(W(k+1)\)</span> はその最小値なので</p>
+<div class="arithmatex">\[W(k+1) \leq W(k)\]</div>
+<p>WCSS は <span class="arithmatex">\(k\)</span> について単調非増加です。極端な場合、<span class="arithmatex">\(k = n\)</span> では各点が自分だけのクラスタになり重心が自分自身と一致するので</p>
+<div class="arithmatex">\[W(n) = 0\]</div>
+<p><strong>したがって「WCSS を最小にする <span class="arithmatex">\(k\)</span>」を選ぶと、必ず <span class="arithmatex">\(k = n\)</span> になります。</strong> これはクラスタリングとして無意味です。WCSS はそもそも <span class="arithmatex">\(k\)</span> を選ぶ基準になりえません。</p>
+<p>だから見るのは値そのものではなく<strong>減り方の変化</strong>（肘）になり、より客観的にしたいならシルエット係数のように「密集度と分離度の釣り合い」を測る別の量が要ります。シルエット係数が <span class="arithmatex">\(k\)</span> について単調でないのは、<span class="arithmatex">\(b(i)\)</span>（隣接クラスタとの距離）が <span class="arithmatex">\(k\)</span> を増やすと小さくなる方向に働くからです。</p>
+<p>この「選べる範囲が広がれば最小値は下がらない」という論法は、第6回の <span class="arithmatex">\(R^2\)</span>、第13回の PLS 成分数でも同じ形で出てきます。</p>
+<p><strong>使った数学</strong>：最小値の定義（達成可能な値の集合が広がれば最小値は下がらない）。</p>
+</details>
+<h3 id="32-silhouette-analysis">3.2 シルエット分析（Silhouette Analysis）<a class="headerlink" href="#32-silhouette-analysis" title="Permanent link">&para;</a></h3>
+<p><strong>シルエット係数</strong>（各データ点 <span class="arithmatex">\(i\)</span> に対して）：</p>
+<div class="arithmatex">\[s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}\]</div>
+<ul>
+<li><span class="arithmatex">\(a(i)\)</span>：<span class="arithmatex">\(i\)</span> と<strong>同じクラスタ</strong>内の他の点との平均距離（小さいほど密）</li>
+<li><span class="arithmatex">\(b(i)\)</span>：<span class="arithmatex">\(i\)</span> に最も近い<strong>隣接クラスタ</strong>内の点との平均距離（大きいほど分離）</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(s(i)\)</span> の値</th>
+<th>解釈</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>≈ +1</td>
+<td>クラスタ内に密、隣接クラスタと分離が良い（理想）</td>
+</tr>
+<tr>
+<td>≈ 0</td>
+<td>2つのクラスタの境界付近にある</td>
+</tr>
+<tr>
+<td>≈ −1</td>
+<td>誤ったクラスタに割り当てられている可能性</td>
+</tr>
+</tbody>
+</table>
+<details open="open">
+<summary><strong>導出③</strong>：シルエット係数が必ず <span class="arithmatex">\(-1\)</span> と <span class="arithmatex">\(+1\)</span> の間に入る理由</summary>
+<p>表の3行は暗記する必要がありません。定義から場合分けするだけで出ます。<span class="arithmatex">\(a(i) \geq 0\)</span>、<span class="arithmatex">\(b(i) \geq 0\)</span> です。</p>
+<p><strong><span class="arithmatex">\(b(i) \geq a(i)\)</span> のとき</strong>（隣のクラスタの方が遠い＝良い状態）、分母は <span class="arithmatex">\(b(i)\)</span> なので</p>
+<div class="arithmatex">\[s(i) = \frac{b(i)-a(i)}{b(i)} = 1 - \frac{a(i)}{b(i)}\]</div>
+<p><span class="arithmatex">\(0 \leq a(i)/b(i) \leq 1\)</span> なので <span class="arithmatex">\(0 \leq s(i) \leq 1\)</span>。<span class="arithmatex">\(a(i) = 0\)</span>（自分のクラスタ内で完全に一致）のとき <span class="arithmatex">\(s(i) = 1\)</span> です。</p>
+<p><strong><span class="arithmatex">\(a(i) &gt; b(i)\)</span> のとき</strong>（隣のクラスタの方が近い＝おかしい状態）、分母は <span class="arithmatex">\(a(i)\)</span> なので</p>
+<div class="arithmatex">\[s(i) = \frac{b(i)-a(i)}{a(i)} = \frac{b(i)}{a(i)} - 1\]</div>
+<p><span class="arithmatex">\(b(i)/a(i)\)</span> は <span class="arithmatex">\(0\)</span> 以上 <span class="arithmatex">\(1\)</span> 未満なので <span class="arithmatex">\(-1 \leq s(i) &lt; 0\)</span>。</p>
+<p>合わせて <span class="arithmatex">\(-1 \leq s(i) \leq 1\)</span>、<span class="arithmatex">\(a(i) = b(i)\)</span> のとき <span class="arithmatex">\(s(i) = 0\)</span> です。</p>
+<p><strong>分母が <span class="arithmatex">\(\max(a,b)\)</span> である理由</strong>がここで分かります。<span class="arithmatex">\(a\)</span> でも <span class="arithmatex">\(b\)</span> でもなく大きい方で割ることで、どちらの場合でも比が1を超えず、<strong>目盛りが <span class="arithmatex">\([-1, 1]\)</span> に収まる</strong>のです。大きさの異なるクラスタ間でも同じ物差しで比べられるように作られています。</p>
+<p><strong>使った数学</strong>：場合分けと不等式。</p>
+</details>
+<p><strong>平均シルエット係数</strong>（全データ点の平均）：</p>
+<div class="arithmatex">\[\bar{s} = \frac{1}{n} \sum_{i=1}^{n} s(i)\]</div>
+<p>→ <span class="arithmatex">\(k\)</span> を変えて <span class="arithmatex">\(\bar{s}\)</span> が最大になる <span class="arithmatex">\(k\)</span> を選ぶ</p>
+<h3 id="33">3.3 シルエットプロット<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<p>各クラスタ内の点のシルエット係数を並べて可視化：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>クラスタ1 ████████████░░░░░░░░  ← 係数が揃って高い → 良い分離
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>クラスタ2 ██████████████████    ← 係数が高い
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>クラスタ3 ████░░░░░░░░░░         ← 係数にばらつき → このkは不適切かも
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>           ─────────────── s(i)
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>          -1       0       +1
+</code></pre></div>
+<h3 id="34">3.4 その他の指標（参考）<a class="headerlink" href="#34" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th>概要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gap統計量</td>
+<td>ランダムデータの WCSS との比較</td>
+</tr>
+<tr>
+<td>Calinski-Harabasz指数</td>
+<td>クラスタ間分散/クラスタ内分散の比</td>
+</tr>
+<tr>
+<td>Davies-Bouldin指数</td>
+<td>クラスタの「似ていなさ」の指標（小さいほど良い）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4">4. 再現実験のための乱数シード管理<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p>k-means はランダム性（初期化・ミニバッチのサンプリング）を含む → <strong>再現性の確保が必要</strong></p>
+<p><strong>管理すべき要素</strong>：
+- 乱数シード（<code>random_state = 42</code> 等）
+- データのスナップショット版（第3回）
+- k-means++ の初期化方法（同一）</p>
+<p><strong>DAGへの組み込み</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>実験設定ファイル:
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  random_seed: 42
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  init: k-means++
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  data: snapshot_20240101.parquet
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>実験A (k=3): → WCSS_A, シルエット_A
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>実験B (k=4): → WCSS_B, シルエット_B
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>実験C (k=5): → WCSS_C, シルエット_C
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>     ↓
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>比較表 + k 選択
+</code></pre></div>
+<p>→ 設定ファイルを保存することで同じ実験が誰でも再現できる</p>
+<hr />
+<h2 id="5">5. 基盤リンクの整理<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>基盤概念</th>
+<th>本回での役割</th>
+<th>具体的な使い方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列指向</td>
+<td>ミニバッチで必要列だけ読む</td>
+<td>大規模時のI/Oをさらに削減</td>
+</tr>
+<tr>
+<td>整合性</td>
+<td>乱数シード・データ版を固定</td>
+<td>k の比較実験の再現性</td>
+</tr>
+<tr>
+<td>DAG</td>
+<td>反復実験（k選択）をワークフローとして管理</td>
+<td>各 k の実験を並列化できる</td>
+</tr>
+<tr>
+<td>近似</td>
+<td>ミニバッチやサンプリングで近似最適化</td>
+<td>厳密な最適解の代わりに高速化</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6">6. 本日のまとめ<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>k-means++</strong>：<span class="arithmatex">\(D^2\)</span> 比例の確率で初期重心を選ぶことで局所最適を回避</li>
+<li><strong>ミニバッチ k-means</strong>：サブサンプルで更新することで大規模データに対応（精度は若干劣化）</li>
+<li><strong>シルエット分析</strong>：<span class="arithmatex">\(s(i) = (b(i) - a(i)) / \max(a(i), b(i))\)</span> で各点の「クラスタへの帰属度」を評価</li>
+<li>再現実験には乱数シードとデータスナップショットの固定が必須</li>
+</ol>
+<hr />
+<h2 id="_2">次回予告<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>第12回では <strong>PLS（部分最小二乗法）①</strong>：共分散最大化により予測と次元削減を同時に行う原理を学ぶ。<br />
+共線性がある説明変数群（時間窓特徴量等）に対して重回帰が不安定になる状況への代替手法。</p>
+<hr />
+<h2 id="_3">事後課題<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>以下の問いに答えること（A4 半枚）：</p>
+<ol>
+<li>k-means のエルボー法では k を客観的に決めることが難しい場合がある。シルエット分析がより客観的な理由を、それぞれの数式を参照しながら説明してください。</li>
+<li>ミニバッチ k-means の「重心を指数移動平均的に更新する」方式が、標準的な「クラスタ内平均で更新する」方式と収束先が近くなる理由を直観的に説明してください。</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="フッター" >
+        
+          
+          <a href="../10/" class="md-footer__link md-footer__link--prev" aria-label="前: 第10回 k-means①：クラスタ内分散最小化">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                前
+              </span>
+              <div class="md-ellipsis">
+                第10回 k-means①：クラスタ内分散最小化
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../12/" class="md-footer__link md-footer__link--next" aria-label="次: 第12回 PLS①：共分散最大化による予測と次元削減">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                次
+              </span>
+              <div class="md-ellipsis">
+                第12回 PLS①：共分散最大化による予測と次元削減
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

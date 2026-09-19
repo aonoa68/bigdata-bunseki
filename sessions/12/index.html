@@ -1,0 +1,1702 @@
+
+<!doctype html>
+<html lang="ja" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="北星学園大学「ビッグデータ分析」授業資料">
+      
+      
+        <meta name="author" content="小野原 彩香">
+      
+      
+        <link rel="canonical" href="https://aonoa68.github.io/bigdata-bunseki/sessions/12/">
+      
+      
+        <link rel="prev" href="../11/">
+      
+      
+        <link rel="next" href="../13/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>第12回 PLS①：共分散最大化による予測と次元削減 - ビッグデータ分析</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#12-pls1" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../.." title="ビッグデータ分析" class="md-header__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ビッグデータ分析
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第12回 PLS①：共分散最大化による予測と次元削減
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ダークモードに切り替え"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切り替え" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ライトモードに切り替え"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切り替え" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ビッグデータ分析" class="md-nav__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ビッグデータ分析
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    前半：ビッグデータ基盤技術
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    前半：ビッグデータ基盤技術
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第1回 5Vと品質課題・変数定義
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第2回 列指向ストレージとインデックス構造
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第3回 CAP定理と整合性モデル
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第4回 DAGとウィンドウ関数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第5回 近似アルゴリズム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    後半：目的関数に基づく多変量解析
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    後半：目的関数に基づく多変量解析
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第6回 重回帰分析①：モデル構築と係数の解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第7回 重回帰分析②：モデル診断と変数選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第8回 PCA①：分散最大化による次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第9回 PCA②：大規模データへの対応とバイプロット解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第10回 k-means①：クラスタ内分散最小化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第11回 k-means②：スケール対応とクラスタ数の選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第12回 PLS①：共分散最大化による予測と次元削減
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第12回 PLS①：共分散最大化による予測と次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 重回帰が不安定になる状況の整理
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 重回帰が不安定になる状況の整理">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 多重共線性の再確認（第7回の復習）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-pca89" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 PCAによる代替（第8・9回）とその限界
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-pls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. PLS の目的関数：共分散最大化
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. PLS の目的関数：共分散最大化">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 目的関数の定義
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 3手法の目的関数の比較
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-plsnipals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. PLSアルゴリズム（NIPALS法）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. PLSアルゴリズム（NIPALS法）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 第1成分の抽出
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 デフレーション（次成分の抽出）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-pls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 PLS のパラメータ
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-pcapls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 重回帰・PCA・PLS の比較
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 重回帰・PCA・PLS の比較">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 予測の観点
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-pls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 どのような場面でPLSを選ぶか
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 時間窓特徴量との関係
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 基盤リンクの整理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第13回 PLS②：変数重要度と交差検証
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第14回 統合・最終：目的関数の比較と手法選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 重回帰が不安定になる状況の整理
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 重回帰が不安定になる状況の整理">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 多重共線性の再確認（第7回の復習）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-pca89" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 PCAによる代替（第8・9回）とその限界
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-pls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. PLS の目的関数：共分散最大化
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. PLS の目的関数：共分散最大化">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 目的関数の定義
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 3手法の目的関数の比較
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-plsnipals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. PLSアルゴリズム（NIPALS法）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. PLSアルゴリズム（NIPALS法）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 第1成分の抽出
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 デフレーション（次成分の抽出）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-pls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 PLS のパラメータ
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-pcapls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 重回帰・PCA・PLS の比較
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 重回帰・PCA・PLS の比較">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 予測の観点
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-pls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 どのような場面でPLSを選ぶか
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 時間窓特徴量との関係
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 基盤リンクの整理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="12-pls1">第12回　PLS①：共分散最大化による予測と次元削減<a class="headerlink" href="#12-pls1" title="Permanent link">&para;</a></h1>
+<h2 id="_1">本日の到達目標<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>PLSの目的関数（共分散最大化）を数式で説明できる</li>
+<li>PCAと重回帰の中間的な位置づけとして PLS を理解できる</li>
+<li>多重共線性のある説明変数群での重回帰の不安定性と、PLSによる対処を説明できる</li>
+<li><strong>発展</strong>：共分散を最大化する方向が <span class="arithmatex">\(\mathbf{w} \propto \mathbf{X}^T\mathbf{y}\)</span> になることを導き、PCA が向く方向と違う理由を説明できる</li>
+</ul>
+<hr />
+<h2 id="1">1. 重回帰が不安定になる状況の整理<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="11-7">1.1 多重共線性の再確認（第7回の復習）<a class="headerlink" href="#11-7" title="Permanent link">&para;</a></h3>
+<p>時間窓特徴量を多数作ると必然的に共線性が生じる：</p>
+<table>
+<thead>
+<tr>
+<th>変数ペア</th>
+<th>相関</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MA7日 &amp; MA14日</td>
+<td>~0.95</td>
+</tr>
+<tr>
+<td>MA14日 &amp; MA30日</td>
+<td>~0.90</td>
+</tr>
+<tr>
+<td>ラグ1 &amp; ラグ2</td>
+<td>~0.88</td>
+</tr>
+</tbody>
+</table>
+<p><strong>OLS の不安定性</strong>：<span class="arithmatex">\((\mathbf{X}^T\mathbf{X})^{-1}\)</span> がほぼ特異行列になり、係数の分散が爆発する</p>
+<div class="arithmatex">\[\text{Var}(\hat{\beta}_j) = \sigma^2 [(\mathbf{X}^T\mathbf{X})^{-1}]_{jj} \to \infty\]</div>
+<h3 id="12-pca89">1.2 PCAによる代替（第8・9回）とその限界<a class="headerlink" href="#12-pca89" title="Permanent link">&para;</a></h3>
+<p><strong>PCA後の重回帰（PCR：Principal Component Regression）</strong>：
+- 共線性問題は解決できる（主成分は直交）
+- <strong>欠点</strong>：PCAは <span class="arithmatex">\(y\)</span>（目的変数）を考慮せずに <span class="arithmatex">\(X\)</span> の分散を最大化する</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>PCA の最大化対象: Var(X の主成分)  ← y を無視
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>問題: y と無関係な方向に分散が大きい場合、
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>      y の予測には役に立たない主成分が上位になることがある
+</code></pre></div>
+<hr />
+<h2 id="2-pls">2. PLS の目的関数：共分散最大化<a class="headerlink" href="#2-pls" title="Permanent link">&para;</a></h2>
+<h3 id="21">2.1 目的関数の定義<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<p><strong>PLS（Partial Least Squares）</strong>：<span class="arithmatex">\(X\)</span> の線形結合 <span class="arithmatex">\(\mathbf{t} = \mathbf{X}\mathbf{w}\)</span> と <span class="arithmatex">\(y\)</span> の線形結合 <span class="arithmatex">\(u = \mathbf{y}\mathbf{q}\)</span> の<strong>共分散</strong>を最大化する方向を求める。</p>
+<div class="arithmatex">\[\max_{\mathbf{w}, \mathbf{q}} \text{Cov}(\mathbf{t}, u)^2 = \max_{\mathbf{w}, \mathbf{q}} \left(\mathbf{w}^T \mathbf{X}^T \mathbf{y} \mathbf{q}\right)^2\]</div>
+<p>制約：<span class="arithmatex">\(\|\mathbf{w}\| = 1\)</span>、<span class="arithmatex">\(\|\mathbf{q}\| = 1\)</span>（単純化した形）</p>
+<p><strong>直観</strong>：<span class="arithmatex">\(X\)</span> の線形結合 <span class="arithmatex">\(\mathbf{t}\)</span>（<strong>Xスコア</strong>）が <span class="arithmatex">\(y\)</span> と最も強く共変動する方向を求める</p>
+<details open="open">
+<summary><strong>導出①</strong>：共分散を最大にする方向は <span class="arithmatex">\(\mathbf{X}^T\mathbf{y}\)</span> そのものである</summary>
+<p>NIPALS のステップ2に <span class="arithmatex">\(\mathbf{w} = \mathbf{X}^T\mathbf{u}/\|\mathbf{X}^T\mathbf{u}\|\)</span> という式が唐突に出てきますが、これは最大化問題を解いた結果です。</p>
+<p><span class="arithmatex">\(\mathbf{y}\)</span> が1列の場合（<span class="arithmatex">\(q = 1\)</span>）で考えます。<span class="arithmatex">\(\mathbf{X}\)</span>、<span class="arithmatex">\(\mathbf{y}\)</span> は中心化済みとすると、最大化したいのは</p>
+<div class="arithmatex">\[\text{Cov}(\mathbf{X}\mathbf{w},\ \mathbf{y}) \propto \mathbf{w}^T\mathbf{X}^T\mathbf{y}, \qquad \text{制約} \ \|\mathbf{w}\| = 1\]</div>
+<p>ここで <span class="arithmatex">\(\mathbf{a} = \mathbf{X}^T\mathbf{y}\)</span> とおくと、最大化するのは単なる<strong>内積 <span class="arithmatex">\(\mathbf{w}^T\mathbf{a}\)</span></strong> です。<span class="arithmatex">\(\mathbf{a}\)</span> は動かせない既知のベクトル、<span class="arithmatex">\(\mathbf{w}\)</span> は長さ1の向きだけが自由です。</p>
+<p>コーシー・シュワルツの不等式より</p>
+<div class="arithmatex">\[|\mathbf{w}^T\mathbf{a}| \leq \|\mathbf{w}\|\,\|\mathbf{a}\| = \|\mathbf{a}\|\]</div>
+<p>等号が成り立つのは <span class="arithmatex">\(\mathbf{w}\)</span> が <span class="arithmatex">\(\mathbf{a}\)</span> と同じ向きのときだけです。したがって</p>
+<div class="arithmatex">\[\mathbf{w} = \frac{\mathbf{X}^T\mathbf{y}}{\|\mathbf{X}^T\mathbf{y}\|}\]</div>
+<p><strong>内積を最大にするには、相手と同じ方向を向けばよい。</strong> それだけのことです。<span class="arithmatex">\(\mathbf{X}^T\mathbf{y}\)</span> の第 <span class="arithmatex">\(j\)</span> 成分は <span class="arithmatex">\(x_j\)</span> と <span class="arithmatex">\(y\)</span> の共分散に比例するので、<strong><span class="arithmatex">\(y\)</span> と強く共変動する変数ほど重みが大きい</strong>重みベクトルになっています。</p>
+<p><span class="arithmatex">\(\mathbf{y}\)</span> が複数列のとき <span class="arithmatex">\(\mathbf{q}\)</span> も同時に決める必要があり、一度では解けません。そこで <span class="arithmatex">\(\mathbf{w}\)</span> と <span class="arithmatex">\(\mathbf{q}\)</span> を交互に更新するのが NIPALS の反復です。</p>
+<p><strong>使った数学</strong>：内積、コーシー・シュワルツの不等式。</p>
+</details>
+<h3 id="22-3">2.2 3手法の目的関数の比較<a class="headerlink" href="#22-3" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>手法</th>
+<th>目的関数</th>
+<th>使うのは</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>重回帰（OLS）</td>
+<td><span class="arithmatex">\(RSS = \|\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\|^2\)</span> を最小化</td>
+<td><span class="arithmatex">\(\mathbf{y}\)</span> と <span class="arithmatex">\(\mathbf{X}\)</span></td>
+</tr>
+<tr>
+<td>PCA</td>
+<td><span class="arithmatex">\(\text{Var}(\mathbf{X}\mathbf{w})\)</span> を最大化</td>
+<td><span class="arithmatex">\(\mathbf{X}\)</span> のみ</td>
+</tr>
+<tr>
+<td><strong>PLS</strong></td>
+<td><span class="arithmatex">\(\text{Cov}(\mathbf{X}\mathbf{w},\ \mathbf{y}\mathbf{q})\)</span> を最大化</td>
+<td><strong><span class="arithmatex">\(\mathbf{X}\)</span> と <span class="arithmatex">\(\mathbf{y}\)</span> の両方</strong></td>
+</tr>
+</tbody>
+</table>
+<details open="open">
+<summary><strong>導出②</strong>：分散が大きい方向と、<span class="arithmatex">\(y\)</span> に効く方向は別物である</summary>
+<p>「PCA は <span class="arithmatex">\(y\)</span> を無視する」という指摘は、方向ベクトルを並べると一目で分かります。</p>
+<ul>
+<li><strong>PCA</strong>：<span class="arithmatex">\(\mathbf{X}^T\mathbf{X}\)</span> の最大固有ベクトル（第8回の導出②）。式に <span class="arithmatex">\(\mathbf{y}\)</span> が入っていません。</li>
+<li><strong>PLS</strong>：<span class="arithmatex">\(\mathbf{X}^T\mathbf{y}\)</span> 方向（導出①）。<span class="arithmatex">\(\mathbf{y}\)</span> が入っています。</li>
+</ul>
+<p>この2つは一致する必然性がありません。<strong>分散が大きいことと、<span class="arithmatex">\(y\)</span> の予測に役立つことは、別の性質だから</strong>です。</p>
+<p><strong>数値で確かめる</strong>：<span class="arithmatex">\(n = 100\)</span> の人工データを作りました。第1変数の散らばりを第2変数の3倍にし、目的変数は <span class="arithmatex">\(y = 2x_2 + \varepsilon\)</span>（<span class="arithmatex">\(\varepsilon\)</span> は小さな雑音）として、<strong><span class="arithmatex">\(y\)</span> は散らばりの小さい方の変数だけから作りました</strong>。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>第1成分の方向</th>
+<th>スコアと <span class="arithmatex">\(y\)</span> の相関</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PCA</td>
+<td><span class="arithmatex">\((0.9987,\ 0.0519)\)</span></td>
+<td><span class="arithmatex">\(-0.1668\)</span></td>
+</tr>
+<tr>
+<td>PLS</td>
+<td><span class="arithmatex">\((0.4149,\ 0.9099)\)</span></td>
+<td><span class="arithmatex">\(0.6621\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>PCA の第1主成分は、散らばりの大きい第1変数をほぼ100%向いています。ところが <span class="arithmatex">\(y\)</span> と関係しているのは第2変数なので、その主成分スコアは <span class="arithmatex">\(y\)</span> とほとんど相関しません。PLS は第2変数を重く見る方向を選び、<span class="arithmatex">\(y\)</span> との相関を確保しています。</p>
+<p><strong>PCR（PCA後の重回帰）の弱点がこれです。</strong> 上位の主成分を選ぶ基準が <span class="arithmatex">\(\mathbf{X}\)</span> の分散なので、<span class="arithmatex">\(y\)</span> と無関係な方向が先に選ばれ、予測に使える成分が後回しになることがあります。第8回で「寄与率80%で打ち切る」と学びましたが、その80%は<strong><span class="arithmatex">\(\mathbf{X}\)</span> の情報の80%</strong>であって、<span class="arithmatex">\(y\)</span> の予測力の80%ではありません。</p>
+<p>なお第14回で見るように、PLS は <span class="arithmatex">\(\mathbf{X}^T\mathbf{y}\mathbf{y}^T\mathbf{X}\)</span> の固有ベクトルを求める問題とも書けます。<span class="arithmatex">\(\mathbf{y}\)</span> で重み付けした共分散行列に対する PCA、と読むこともできます。</p>
+<p><strong>使った数学</strong>：共分散の定義、方向ベクトルの比較。</p>
+</details>
+<blockquote>
+<p>【カードに記入・3分】：PCR（PCA後の重回帰）と PLS を比較して、<span class="arithmatex">\(y\)</span> の予測に有利なのはどちらか、その理由とともに説明してください。</p>
+</blockquote>
+<hr />
+<h2 id="3-plsnipals">3. PLSアルゴリズム（NIPALS法）<a class="headerlink" href="#3-plsnipals" title="Permanent link">&para;</a></h2>
+<h3 id="31-1">3.1 第1成分の抽出<a class="headerlink" href="#31-1" title="Permanent link">&para;</a></h3>
+<p><strong>NIPALS（Nonlinear Iterative Partial Least Squares）の概略</strong>：</p>
+<ol>
+<li><span class="arithmatex">\(\mathbf{u}\)</span> を初期化（例：<span class="arithmatex">\(\mathbf{y}\)</span> の最初の列）</li>
+<li><span class="arithmatex">\(\mathbf{w} = \mathbf{X}^T \mathbf{u} / \|\mathbf{X}^T \mathbf{u}\|\)</span>（X-ウェイト：<span class="arithmatex">\(\mathbf{X}\)</span> と <span class="arithmatex">\(\mathbf{u}\)</span> の共分散を最大化する方向）</li>
+<li><span class="arithmatex">\(\mathbf{t} = \mathbf{X}\mathbf{w}\)</span>（X-スコア）</li>
+<li><span class="arithmatex">\(\mathbf{q} = \mathbf{y}^T \mathbf{t} / \|\mathbf{y}^T \mathbf{t}\|\)</span>（Y-ウェイト）</li>
+<li><span class="arithmatex">\(\mathbf{u} = \mathbf{y}\mathbf{q}\)</span>（Y-スコア）</li>
+<li>ステップ2に戻り収束まで繰り返す</li>
+</ol>
+<h3 id="32">3.2 デフレーション（次成分の抽出）<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<p>第1成分が抽出されたら、<span class="arithmatex">\(\mathbf{X}\)</span> と <span class="arithmatex">\(\mathbf{y}\)</span> からその影響を取り除く（デフレーション）：</p>
+<div class="arithmatex">\[\mathbf{X}_2 = \mathbf{X}_1 - \mathbf{t}\mathbf{p}^T \quad (\mathbf{p} = \mathbf{X}^T\mathbf{t}/\mathbf{t}^T\mathbf{t})\]</div>
+<p>デフレーション後の <span class="arithmatex">\(\mathbf{X}_2\)</span> に対して同じ操作を繰り返し、第2成分、第3成分を抽出。</p>
+<details open="open">
+<summary><strong>導出③</strong>：デフレーションは「回帰の残差を取る」操作である</summary>
+<p>デフレーションの式 <span class="arithmatex">\(\mathbf{p} = \mathbf{X}^T\mathbf{t}/\mathbf{t}^T\mathbf{t}\)</span> を見ると、第6回で出てきた形をしています。これは <span class="arithmatex">\(\mathbf{X}\)</span> の各列を <span class="arithmatex">\(\mathbf{t}\)</span> に<strong>単回帰したときの係数</strong>です（第6回の導出②の <span class="arithmatex">\(\hat{\beta}_j = \mathbf{r}_j^T\mathbf{y}/\mathbf{r}_j^T\mathbf{r}_j\)</span> と同じ形）。</p>
+<p>したがって <span class="arithmatex">\(\mathbf{t}\mathbf{p}^T\)</span> は「<span class="arithmatex">\(\mathbf{t}\)</span> で説明できる部分」、<span class="arithmatex">\(\mathbf{X}_2 = \mathbf{X}_1 - \mathbf{t}\mathbf{p}^T\)</span> は<strong>その残り</strong>です。</p>
+<p>この <span class="arithmatex">\(\mathbf{X}_2\)</span> が <span class="arithmatex">\(\mathbf{t}\)</span> と直交することを確かめます。</p>
+<div class="arithmatex">\[\mathbf{t}^T\mathbf{X}_2 = \mathbf{t}^T\mathbf{X}_1 - \mathbf{t}^T\mathbf{t}\,\mathbf{p}^T = \mathbf{t}^T\mathbf{X}_1 - \mathbf{t}^T\mathbf{t}\cdot\frac{\mathbf{t}^T\mathbf{X}_1}{\mathbf{t}^T\mathbf{t}} = \mathbf{0}\]</div>
+<p>きれいに消えます。次の成分 <span class="arithmatex">\(\mathbf{t}_2 = \mathbf{X}_2\mathbf{w}_2\)</span> は <span class="arithmatex">\(\mathbf{X}_2\)</span> の列の組み合わせなので、<strong>必ず <span class="arithmatex">\(\mathbf{t}\)</span> と直交</strong>します。</p>
+<p><strong>ここが PLS が共線性に強い理由です。</strong> 成分同士が直交していれば、成分を説明変数とする回帰では <span class="arithmatex">\((\mathbf{T}^T\mathbf{T})\)</span> が対角行列になり、第7回で問題になった「逆行列がほぼ特異」という状況が起きません。元の変数がどれだけ似ていても、取り出した成分は重ならないよう作られています。</p>
+<p>やっていることは第6回の導出②とまったく同じ、<strong>「すでに説明した分を引いて、残りだけを次に回す」</strong>という操作です。重回帰では他の変数の影響を除くために使い、PLS では成分を直交させるために使っています。</p>
+<p><strong>使った数学</strong>：直交射影と残差（第6回と同じ考え方）。</p>
+</details>
+<h3 id="33-pls">3.3 PLS のパラメータ<a class="headerlink" href="#33-pls" title="Permanent link">&para;</a></h3>
+<p><strong>成分数 <span class="arithmatex">\(A\)</span></strong>：抽出する PLS 成分の数（k-means での <span class="arithmatex">\(k\)</span> に相当）
+- 少なすぎると説明力不足（underfitting）
+- 多すぎると過適合（overfitting）
+- <strong>交差検証で選ぶ</strong>（第13回で詳述）</p>
+<hr />
+<h2 id="4-pcapls">4. 重回帰・PCA・PLS の比較<a class="headerlink" href="#4-pcapls" title="Permanent link">&para;</a></h2>
+<h3 id="41">4.1 予測の観点<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>手法</th>
+<th>共線性への対処</th>
+<th><span class="arithmatex">\(y\)</span> を考慮した次元削減</th>
+<th>解釈のしやすさ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>重回帰（OLS）</td>
+<td>✗（VIF問題）</td>
+<td>—</td>
+<td>高い（係数直接解釈）</td>
+</tr>
+<tr>
+<td>主成分回帰（PCR）</td>
+<td>✓</td>
+<td>✗</td>
+<td>中（主成分の意味付けが必要）</td>
+</tr>
+<tr>
+<td><strong>PLS</strong></td>
+<td><strong>✓</strong></td>
+<td><strong>✓</strong></td>
+<td><strong>中（VIPスコアで変数重要度を把握）</strong></td>
+</tr>
+<tr>
+<td>Ridge/Lasso</td>
+<td>✓</td>
+<td>✗</td>
+<td>中〜低（正則化の強さに依存）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-pls">4.2 どのような場面でPLSを選ぶか<a class="headerlink" href="#42-pls" title="Permanent link">&para;</a></h3>
+<ul>
+<li><span class="arithmatex">\(p &gt; n\)</span>（変数数が観測数より多い）</li>
+<li>説明変数間に強い多重共線性がある</li>
+<li>予測精度と解釈可能性（VIPスコア）の両方が欲しい</li>
+<li>化学計量学、食品科学、スペクトル分析 等</li>
+</ul>
+<hr />
+<h2 id="5">5. 時間窓特徴量との関係<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p><strong>典型的な状況</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>時間窓特徴量（X）:
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  MA7日, MA14日, MA30日    ← 高い相関
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  ラグ1, ラグ2, ラグ3      ← 高い相関
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  頻度7日, 頻度30日         ← 相関あり
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>目的変数（y）: 次週の売上
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>→ OLS: VIF 爆発 → 係数推定が不安定
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>→ PCA: X の分散を最大化 → y との関係が希薄な成分が先に来る可能性
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>→ PLS: X と y の共分散を最大化 → 予測に直接関係する成分が先に来る
+</code></pre></div>
+<hr />
+<h2 id="6">6. 基盤リンクの整理<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>基盤概念</th>
+<th>本回での役割</th>
+<th>具体的な使い方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列指向</td>
+<td>高次元X（時間窓特徴量等）を列単位で扱いながら成分計算</td>
+<td>NIPALSの各ステップで必要な列を読み出す</td>
+</tr>
+<tr>
+<td>整合性</td>
+<td>学習/検証の切り方を固定し比較</td>
+<td>成分数 A の選択のための CV 設計</td>
+</tr>
+<tr>
+<td>DAG</td>
+<td>前処理→PLS→検証の流れを固定</td>
+<td>成分数を変えた実験をDAGで管理</td>
+</tr>
+<tr>
+<td>近似</td>
+<td>成分数探索を軽量検証で素早く回す</td>
+<td>第13回の交差検証で詳述</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7">7. 本日のまとめ<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ol>
+<li>PLSの目的関数は「XスコアとYスコアの<strong>共分散最大化</strong>」</li>
+<li>PCA（<span class="arithmatex">\(X\)</span> の分散最大化）と重回帰（<span class="arithmatex">\(y\)</span> への当てはまり最小化）の中間的位置づけ</li>
+<li>NIPALSアルゴリズムで順次成分を抽出し、デフレーションで残差を取り出す</li>
+<li>時間窓特徴量のような共線性の高い説明変数群では PLS が重回帰より安定する</li>
+</ol>
+<hr />
+<h2 id="_2">次回予告<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>第13回では <strong>PLS②</strong>：VIPスコアによる変数重要度の評価と交差検証による予測性能の検証。<br />
+解釈可能性と汎化性能のバランスをどう取るかを学ぶ。</p>
+<hr />
+<h2 id="_3">事後課題<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>以下の問いに答えること（A4 半枚）：</p>
+<ol>
+<li>PLS の「共分散最大化」と PCA の「分散最大化」の違いを図または数式を使って説明してください。特に「<span class="arithmatex">\(y\)</span> を考慮するかどうか」という点に注目してください。</li>
+<li><span class="arithmatex">\(p \gg n\)</span>（例：変数1000個・観測100個）のとき、OLS が直接使えない理由を行列の観点から説明してください。PLSはなぜこの場合でも使えるのでしょうか。</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="フッター" >
+        
+          
+          <a href="../11/" class="md-footer__link md-footer__link--prev" aria-label="前: 第11回 k-means②：スケール対応とクラスタ数の選択">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                前
+              </span>
+              <div class="md-ellipsis">
+                第11回 k-means②：スケール対応とクラスタ数の選択
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../13/" class="md-footer__link md-footer__link--next" aria-label="次: 第13回 PLS②：変数重要度と交差検証">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                次
+              </span>
+              <div class="md-ellipsis">
+                第13回 PLS②：変数重要度と交差検証
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

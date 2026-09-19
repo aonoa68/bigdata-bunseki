@@ -1,0 +1,1838 @@
+
+<!doctype html>
+<html lang="ja" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="北星学園大学「ビッグデータ分析」授業資料">
+      
+      
+        <meta name="author" content="小野原 彩香">
+      
+      
+        <link rel="canonical" href="https://aonoa68.github.io/bigdata-bunseki/sessions/08/">
+      
+      
+        <link rel="prev" href="../07/">
+      
+      
+        <link rel="next" href="../09/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>第8回 PCA①：分散最大化による次元削減 - ビッグデータ分析</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#8-pca1" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../.." title="ビッグデータ分析" class="md-header__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ビッグデータ分析
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第8回 PCA①：分散最大化による次元削減
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ダークモードに切り替え"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切り替え" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ライトモードに切り替え"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切り替え" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ビッグデータ分析" class="md-nav__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ビッグデータ分析
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    前半：ビッグデータ基盤技術
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    前半：ビッグデータ基盤技術
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第1回 5Vと品質課題・変数定義
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第2回 列指向ストレージとインデックス構造
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第3回 CAP定理と整合性モデル
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第4回 DAGとウィンドウ関数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第5回 近似アルゴリズム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    後半：目的関数に基づく多変量解析
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    後半：目的関数に基づく多変量解析
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第6回 重回帰分析①：モデル構築と係数の解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第7回 重回帰分析②：モデル診断と変数選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第8回 PCA①：分散最大化による次元削減
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第8回 PCA①：分散最大化による次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. なぜ次元削減が必要か
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. なぜ次元削減が必要か">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 高次元データの問題
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 次元削減の目標
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-pca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. PCAの目的関数：分散最大化
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. PCAの目的関数：分散最大化">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 問題の設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 射影後の分散
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 最大化問題の定式化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-pca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 固有値・固有ベクトルとPCA
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 固有値・固有ベクトルとPCA">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 固有値分解の復習
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-pca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 PCAの主成分
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 2次元の幾何的理解
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 寄与率と累積寄与率
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 寄与率と累積寄与率">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-explained-variance-ratio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 寄与率（Explained Variance Ratio）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 累積寄与率
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 主成分の解釈
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 主成分の解釈">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 ローディング（因子負荷量）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 主成分の命名
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 後半の分析への接続
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 後半の分析への接続">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-pca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 PCAの位置づけ
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 基盤リンクの整理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第9回 PCA②：大規模データへの対応とバイプロット解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第10回 k-means①：クラスタ内分散最小化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第11回 k-means②：スケール対応とクラスタ数の選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第12回 PLS①：共分散最大化による予測と次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第13回 PLS②：変数重要度と交差検証
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第14回 統合・最終：目的関数の比較と手法選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. なぜ次元削減が必要か
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. なぜ次元削減が必要か">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 高次元データの問題
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 次元削減の目標
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-pca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. PCAの目的関数：分散最大化
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. PCAの目的関数：分散最大化">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 問題の設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 射影後の分散
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 最大化問題の定式化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-pca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 固有値・固有ベクトルとPCA
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 固有値・固有ベクトルとPCA">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 固有値分解の復習
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-pca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 PCAの主成分
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 2次元の幾何的理解
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 寄与率と累積寄与率
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 寄与率と累積寄与率">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-explained-variance-ratio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 寄与率（Explained Variance Ratio）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 累積寄与率
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 主成分の解釈
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 主成分の解釈">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 ローディング（因子負荷量）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 主成分の命名
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 後半の分析への接続
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 後半の分析への接続">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-pca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 PCAの位置づけ
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 基盤リンクの整理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="8-pca1">第8回　PCA①：分散最大化による次元削減<a class="headerlink" href="#8-pca1" title="Permanent link">&para;</a></h1>
+<h2 id="_1">本日の到達目標<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>PCAの目的関数（分散最大化）を数式で説明できる</li>
+<li>固有値・固有ベクトルとPCAの関係を説明できる</li>
+<li>PCAの結果（主成分スコア・寄与率）を正しく解釈できる</li>
+<li><strong>発展</strong>：射影後の分散が <span class="arithmatex">\(\mathbf{w}^T\mathbf{S}\mathbf{w}\)</span> になることを導き、その最大値が最大固有値になる理由をラグランジュ乗数法を使わずに説明できる</li>
+</ul>
+<hr />
+<h2 id="1">1. なぜ次元削減が必要か<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="11">1.1 高次元データの問題<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<p>後半の分析で扱う特徴行列 X は、時間窓特徴量を多数作ると次元が大きくなる。</p>
+<p>例：移動平均7日・14日・30日、ラグ1〜7、頻度7日・30日、… → <strong>数十〜数百変数</strong></p>
+<p><strong>高次元データの問題点</strong></p>
+<table>
+<thead>
+<tr>
+<th>問題</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>次元の呪い（Curse of Dimensionality）</td>
+<td>次元が増えるほどデータが「空間上に薄く」なる</td>
+</tr>
+<tr>
+<td>可視化の困難</td>
+<td>3次元以上は直接描けない</td>
+</tr>
+<tr>
+<td>多重共線性</td>
+<td>変数が増えると共線性のリスクが高まる（第7回）</td>
+</tr>
+<tr>
+<td>計算コスト</td>
+<td>行列演算のコストは次元の増加に応じて増大</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12">1.2 次元削減の目標<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<ul>
+<li>元の <span class="arithmatex">\(p\)</span> 次元データを <strong><span class="arithmatex">\(k \ll p\)</span> 次元に射影</strong>する（<span class="arithmatex">\(k = 2, 3\)</span> なら可視化できる）</li>
+<li>できるだけ<strong>元のデータの情報（分散）を保持</strong>しながら削減する</li>
+<li>PCAはこの「分散最大化」を目的関数とした次元削減手法</li>
+</ul>
+<hr />
+<h2 id="2-pca">2. PCAの目的関数：分散最大化<a class="headerlink" href="#2-pca" title="Permanent link">&para;</a></h2>
+<h3 id="21">2.1 問題の設定<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<p><span class="arithmatex">\(n\)</span> 個のデータ点、<span class="arithmatex">\(p\)</span> 個の変数からなる行列 <span class="arithmatex">\(\mathbf{X}\)</span>（列を平均0に標準化済み）</p>
+<p><strong>目標</strong>：データを1本の方向ベクトル <span class="arithmatex">\(\mathbf{w} \in \mathbb{R}^p\)</span>（<span class="arithmatex">\(\|\mathbf{w}\| = 1\)</span>）に射影したとき、<br />
+射影後の分散が最大になる方向 <span class="arithmatex">\(\mathbf{w}\)</span> を求める。</p>
+<h3 id="22">2.2 射影後の分散<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<p>データ点 <span class="arithmatex">\(\mathbf{x}_i\)</span> の <span class="arithmatex">\(\mathbf{w}\)</span> への射影：<span class="arithmatex">\(z_i = \mathbf{x}_i^T \mathbf{w}\)</span></p>
+<p>射影後の分散（<span class="arithmatex">\(\bar{z} = 0\)</span> に標準化済みのとき）：</p>
+<div class="arithmatex">\[\text{Var}(z) = \frac{1}{n} \sum_{i=1}^n z_i^2 = \frac{1}{n} \mathbf{w}^T \mathbf{X}^T \mathbf{X} \mathbf{w} = \mathbf{w}^T \mathbf{S} \mathbf{w}\]</div>
+<p>ここで <span class="arithmatex">\(\mathbf{S} = \frac{1}{n} \mathbf{X}^T \mathbf{X}\)</span> は<strong>共分散行列</strong></p>
+<details open="open">
+<summary><strong>導出①</strong>：射影後の分散が <span class="arithmatex">\(\mathbf{w}^T\mathbf{S}\mathbf{w}\)</span> になるまで</summary>
+<p>各データ点を方向 <span class="arithmatex">\(\mathbf{w}\)</span> に射影した値は <span class="arithmatex">\(z_i = \mathbf{x}_i^T\mathbf{w}\)</span>（スカラー）です。列は平均0に標準化済みなので <span class="arithmatex">\(\bar{z} = 0\)</span>、したがって分散は二乗平均です。</p>
+<div class="arithmatex">\[\text{Var}(z) = \frac{1}{n}\sum_{i=1}^n z_i^2 = \frac{1}{n}\sum_i (\mathbf{x}_i^T\mathbf{w})^2\]</div>
+<p>スカラーは転置しても同じなので <span class="arithmatex">\((\mathbf{x}_i^T\mathbf{w})^2 = (\mathbf{x}_i^T\mathbf{w})(\mathbf{w}^T\mathbf{x}_i) = \mathbf{w}^T(\mathbf{x}_i\mathbf{x}_i^T)\mathbf{w}\)</span> と書けます。<span class="arithmatex">\(\mathbf{w}\)</span> は <span class="arithmatex">\(i\)</span> によらないので和の外に出せます。</p>
+<div class="arithmatex">\[\text{Var}(z) = \mathbf{w}^T\left(\frac{1}{n}\sum_i \mathbf{x}_i\mathbf{x}_i^T\right)\mathbf{w} = \mathbf{w}^T\mathbf{S}\mathbf{w}\]</div>
+<p><strong>なぜ <span class="arithmatex">\(\|\mathbf{w}\| = 1\)</span> という制約が要るのか。</strong> <span class="arithmatex">\(\mathbf{w}\)</span> を2倍すると射影の値も2倍、分散は4倍になります（<span class="arithmatex">\(\text{Var}(2z) = 4\text{Var}(z)\)</span>）。制約を付けないと、長さを伸ばすだけで目的関数をいくらでも大きくできてしまい、問題が意味を持ちません。<strong>知りたいのは「どの向きか」であって「どれだけ長いか」ではない</strong>ので、長さを1に固定します。</p>
+<p><strong>使った数学</strong>：内積と転置の操作、和の入れ替え（線形代数）。</p>
+</details>
+<h3 id="23">2.3 最大化問題の定式化<a class="headerlink" href="#23" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[\max_{\mathbf{w}} \mathbf{w}^T \mathbf{S} \mathbf{w} \quad \text{subject to} \quad \|\mathbf{w}\|^2 = \mathbf{w}^T\mathbf{w} = 1\]</div>
+<p>ラグランジュ乗数法を使うと：</p>
+<div class="arithmatex">\[\mathbf{S} \mathbf{w} = \lambda \mathbf{w}\]</div>
+<p>これは<strong>固有値問題</strong>！</p>
+<blockquote>
+<p><strong>結論</strong>：分散を最大化する射影方向は、共分散行列 <span class="arithmatex">\(\mathbf{S}\)</span> の<strong>固有ベクトル</strong>（最大固有値に対応）</p>
+</blockquote>
+<details open="open">
+<summary><strong>導出②</strong>：最大値が最大固有値になる理由（ラグランジュ乗数法を使わない道筋）</summary>
+<p>本文ではラグランジュ乗数法で固有値問題に帰着させました。実は、答えが <span class="arithmatex">\(\lambda_1\)</span> になることだけなら、もっと素朴に示せます。</p>
+<p><span class="arithmatex">\(\mathbf{S}\)</span> は対称行列なので、互いに直交する単位固有ベクトル <span class="arithmatex">\(\mathbf{v}_1, \ldots, \mathbf{v}_p\)</span>（固有値 <span class="arithmatex">\(\lambda_1 \geq \cdots \geq \lambda_p \geq 0\)</span>）で空間全体を表せます。そこで任意の単位ベクトル <span class="arithmatex">\(\mathbf{w}\)</span> を</p>
+<div class="arithmatex">\[\mathbf{w} = \sum_{k=1}^p c_k \mathbf{v}_k, \qquad \sum_k c_k^2 = 1\]</div>
+<p>と展開します（<span class="arithmatex">\(\|\mathbf{w}\|=1\)</span> がそのまま <span class="arithmatex">\(\sum c_k^2 = 1\)</span> になります）。<span class="arithmatex">\(\mathbf{S}\mathbf{v}_k = \lambda_k \mathbf{v}_k\)</span> と固有ベクトルの直交性を使うと、</p>
+<div class="arithmatex">\[\mathbf{w}^T\mathbf{S}\mathbf{w} = \sum_{k=1}^p \lambda_k c_k^2\]</div>
+<p>右辺は、重み <span class="arithmatex">\(c_k^2\)</span>（非負で合計1）による<strong>固有値の重み付き平均</strong>です。平均は最大の値を超えられません。</p>
+<div class="arithmatex">\[\sum_k \lambda_k c_k^2 \leq \lambda_1 \sum_k c_k^2 = \lambda_1\]</div>
+<p>等号は重みを <span class="arithmatex">\(\lambda_1\)</span> に全部乗せたとき、つまり <span class="arithmatex">\(c_1 = 1\)</span>（<span class="arithmatex">\(\mathbf{w} = \mathbf{v}_1\)</span>）のときです。「制約つき最大化」の正体は、<strong>固有値の中から一番大きいものを選ぶ</strong>ことでした。</p>
+<p><strong>数値で確かめる</strong>：<span class="arithmatex">\(\mathbf{S} = \begin{pmatrix} 4.0 &amp; 1.2 \\ 1.2 &amp; 1.0 \end{pmatrix}\)</span> の固有値は <span class="arithmatex">\(\lambda_1 = 4.420937\)</span>、<span class="arithmatex">\(\lambda_2 = 0.579063\)</span>、第1固有ベクトルは <span class="arithmatex">\((0.943628,\ 0.331007)\)</span> です。一方、方向を角度 <span class="arithmatex">\(\theta\)</span> で表して <span class="arithmatex">\(0\)</span> から <span class="arithmatex">\(\pi\)</span> まで総当たりで射影分散を計算すると、最大値は <span class="arithmatex">\(4.420937\)</span>、そのときの方向は <span class="arithmatex">\((0.943628,\ 0.331007)\)</span> でした。固有値計算と総当たりが一致します。</p>
+<p><strong>この授業で扱う範囲外</strong>：対称行列が必ず直交する固有ベクトルの組を持つこと（スペクトル定理）の証明、およびラグランジュ乗数法が最適解を与えることの正当化。ここでは結果を使います。</p>
+<p><strong>使った数学</strong>：固有ベクトルによる展開、重み付き平均は最大値を超えないという不等式。</p>
+</details>
+<hr />
+<h2 id="3-pca">3. 固有値・固有ベクトルとPCA<a class="headerlink" href="#3-pca" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 固有値分解の復習<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<p>正方行列 <span class="arithmatex">\(\mathbf{S}\)</span> に対して：</p>
+<div class="arithmatex">\[\mathbf{S} \mathbf{v} = \lambda \mathbf{v}\]</div>
+<ul>
+<li><span class="arithmatex">\(\lambda\)</span>：固有値（スカラー）</li>
+<li><span class="arithmatex">\(\mathbf{v}\)</span>：固有ベクトル</li>
+</ul>
+<p>共分散行列 <span class="arithmatex">\(\mathbf{S}\)</span>（半正定値対称行列）の固有値はすべて<strong>非負の実数</strong>。</p>
+<h3 id="32-pca">3.2 PCAの主成分<a class="headerlink" href="#32-pca" title="Permanent link">&para;</a></h3>
+<p><span class="arithmatex">\(p\)</span> 個の固有値 <span class="arithmatex">\(\lambda_1 \geq \lambda_2 \geq \cdots \geq \lambda_p \geq 0\)</span> と対応する固有ベクトル <span class="arithmatex">\(\mathbf{v}_1, \mathbf{v}_2, \ldots, \mathbf{v}_p\)</span></p>
+<table>
+<thead>
+<tr>
+<th>主成分</th>
+<th>射影方向</th>
+<th>射影後の分散</th>
+<th>条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第1主成分</td>
+<td><span class="arithmatex">\(\mathbf{v}_1\)</span></td>
+<td><span class="arithmatex">\(\lambda_1\)</span></td>
+<td>分散最大</td>
+</tr>
+<tr>
+<td>第2主成分</td>
+<td><span class="arithmatex">\(\mathbf{v}_2\)</span></td>
+<td><span class="arithmatex">\(\lambda_2\)</span></td>
+<td><span class="arithmatex">\(\mathbf{v}_1\)</span> と直交、残余分散最大</td>
+</tr>
+<tr>
+<td>第3主成分</td>
+<td><span class="arithmatex">\(\mathbf{v}_3\)</span></td>
+<td><span class="arithmatex">\(\lambda_3\)</span></td>
+<td><span class="arithmatex">\(\mathbf{v}_1, \mathbf{v}_2\)</span> と直交</td>
+</tr>
+<tr>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+<p><strong>主成分スコア</strong>：<span class="arithmatex">\(\mathbf{Z} = \mathbf{X} \mathbf{V}\)</span>（<span class="arithmatex">\(\mathbf{V}\)</span>：固有ベクトルを列に並べた行列）</p>
+<h3 id="33-2">3.3 2次元の幾何的理解<a class="headerlink" href="#33-2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>原空間（x1-x2 平面）:
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>x2 ↑      ↗ 第1主成分方向（v1）: データが最も広がる方向
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>   |    /     ↖ 第2主成分方向（v2）: v1 と直交する方向
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>   |   /  ○ ○ 
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>   |  /○ ○○ ○ 
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>   | ○○ ○  ○ 
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>   |○ ○   ○  
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>   ├─────────→ x1
+</code></pre></div>
+<p>データを <span class="arithmatex">\(\mathbf{v}_1\)</span> 方向に射影すると、元の分散をできるだけ保持しながら次元を削減できる。</p>
+<hr />
+<h2 id="4">4. 寄与率と累積寄与率<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<h3 id="41-explained-variance-ratio">4.1 寄与率（Explained Variance Ratio）<a class="headerlink" href="#41-explained-variance-ratio" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[\text{寄与率}_k = \frac{\lambda_k}{\sum_{j=1}^p \lambda_j}\]</div>
+<p>第 <span class="arithmatex">\(k\)</span> 主成分が元のデータの全分散のうちどれだけを説明するか。</p>
+<details open="open">
+<summary><strong>導出③</strong>：寄与率の分母は「元のデータが持っていた分散の総量」である</summary>
+<p>寄与率の分母 <span class="arithmatex">\(\sum_j \lambda_j\)</span> は固有値の和ですが、これは元の変数の分散の合計と同じものです。</p>
+<p>行列の対角成分の和（トレース）について、<span class="arithmatex">\(\mathbf{S}\)</span> の対角成分 <span class="arithmatex">\(S_{jj}\)</span> は変数 <span class="arithmatex">\(x_j\)</span> の分散です。したがって</p>
+<div class="arithmatex">\[\text{tr}(\mathbf{S}) = \sum_{j=1}^p S_{jj} = (\text{各変数の分散の合計})\]</div>
+<p>一方、トレースは固有値の和にも等しくなります。</p>
+<div class="arithmatex">\[\text{tr}(\mathbf{S}) = \sum_{k=1}^p \lambda_k\]</div>
+<p>つまり分母は<strong>主成分に移しても保存される分散の総量</strong>です。PCA は分散を作りもしなければ消しもせず、座標を取り替えて<strong>分散の配分を変えているだけ</strong>だと分かります。寄与率 <span class="arithmatex">\(\lambda_k / \sum_j \lambda_j\)</span> は「その総量のうち第 <span class="arithmatex">\(k\)</span> 主成分が受け取った割合」です。</p>
+<p>標準化してあれば各変数の分散は1なので <span class="arithmatex">\(\text{tr}(\mathbf{S}) = p\)</span>、分母はちょうど変数の数になります。</p>
+<p><strong>数値で確かめる</strong>：上の <span class="arithmatex">\(\mathbf{S}\)</span> では <span class="arithmatex">\(\text{tr}(\mathbf{S}) = 4.0 + 1.0 = 5.000000\)</span>、固有値の和は <span class="arithmatex">\(4.420937 + 0.579063 = 5.000000\)</span> で一致します。第1主成分の寄与率は <span class="arithmatex">\(4.420937 / 5 = 0.884187\)</span>、すなわち <strong>88.42%</strong> です。</p>
+<p><strong>使った数学</strong>：トレースと固有値の和が一致すること（線形代数）。</p>
+</details>
+<h3 id="42">4.2 累積寄与率<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[\text{累積寄与率}_K = \frac{\sum_{k=1}^K \lambda_k}{\sum_{j=1}^p \lambda_j}\]</div>
+<p><strong>主成分の個数 <span class="arithmatex">\(k\)</span> の選択基準</strong></p>
+<table>
+<thead>
+<tr>
+<th>基準</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>累積寄与率 ≥ 80%（または90%）</td>
+<td>実務でよく使われる経験則</td>
+</tr>
+<tr>
+<td>スクリープロット（肘法）</td>
+<td>固有値の減少が急に緩やかになる点を選ぶ</td>
+</tr>
+<tr>
+<td>固有値 ≥ 1（Kaiser基準）</td>
+<td>元の変数1つ分以上の情報を持つ成分のみ</td>
+</tr>
+</tbody>
+</table>
+<p><strong>スクリープロットのイメージ</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>固 ↑
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>有 | ×
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>値 |   ×
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>   |     ×  ← ここで急に減少が緩やかになる（&quot;肘&quot;）
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>   |       × × ×
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>   ├────────────→ 主成分番号
+</code></pre></div>
+<hr />
+<h2 id="5">5. 主成分の解釈<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 ローディング（因子負荷量）<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<p>固有ベクトル <span class="arithmatex">\(\mathbf{v}_k\)</span> の各成分 = 各元変数の主成分への「重み」（ローディング）</p>
+<p><strong>例（時間窓特徴量での解釈）</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>第1主成分 v1 = [0.6, 0.7, -0.1, -0.2, ...]
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>               ↑     ↑     ↑     ↑
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>            MA7日  MA30日 ラグ1 頻度30日
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>→ 移動平均系の変数が大きな正の重み
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>   第1主成分 ≈ 「最近の売上水準」の総合指標
+</code></pre></div>
+<h3 id="52">5.2 主成分の命名<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<p>各主成分は「大きなローディングを持つ変数群」から意味を読み取って名前をつける</p>
+<p><strong>注意</strong>：主成分はデータ依存の合成変数であり、解釈は研究者の判断を要する</p>
+<hr />
+<h2 id="6">6. 後半の分析への接続<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<h3 id="61-pca">6.1 PCAの位置づけ<a class="headerlink" href="#61-pca" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>時間窓特徴量（高次元）
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>     ↓ PCA（第8・9回）
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>低次元主成分スコア Z
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>     ├→ クラスタリング（k-means: 第10・11回）
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>     ├→ 可視化（散布図）
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>     └→ 重回帰の説明変数として利用
+</code></pre></div>
+<p><strong>メリット</strong>：主成分は互いに<strong>直交</strong>（共線性なし） → VIF の問題を回避できる</p>
+<hr />
+<h2 id="7">7. 基盤リンクの整理<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>基盤概念</th>
+<th>本回での役割</th>
+<th>具体的な使い方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列指向</td>
+<td>高次元特徴行列を必要列から構成しI/Oを抑える</td>
+<td><span class="arithmatex">\(p\)</span> が大きい場合に必要列だけ読む</td>
+</tr>
+<tr>
+<td>整合性</td>
+<td>射影の比較のため同一データを使う</td>
+<td>PCAの前後で同じスナップショットを使う</td>
+</tr>
+<tr>
+<td>DAG</td>
+<td>標準化→PCA→下流タスクの流れを固定</td>
+<td>標準化パラメータも含めてパイプライン管理</td>
+</tr>
+<tr>
+<td>近似</td>
+<td>大規模時は近似SVDの導入余地を意識する</td>
+<td>第9回で詳述（ランダム化SVD）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8">8. 本日のまとめ<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
+<ol>
+<li>PCAの目的関数は<strong>共分散行列の固有値問題</strong>として定式化される</li>
+<li>第 <span class="arithmatex">\(k\)</span> 主成分 = 共分散行列の第 <span class="arithmatex">\(k\)</span> 固有ベクトル方向（前成分と直交）</li>
+<li><strong>寄与率</strong>と<strong>累積寄与率</strong>で「いくつの主成分を使うか」を決める</li>
+<li>主成分は元の変数の線形結合であり、ローディングで解釈できる</li>
+</ol>
+<hr />
+<h2 id="_2">次回予告<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>第9回では <strong>PCA②</strong>：高次元・大規模データへの対応として <strong>ランダム化SVD</strong> を扱う。<br />
+近似が精度・速度に与える影響を評価し、バイプロットで成分を解釈する。</p>
+<hr />
+<h2 id="_3">事後課題<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>以下の問いに答えること（A4 半枚）：</p>
+<ol>
+<li>2変数 <span class="arithmatex">\((x_1, x_2)\)</span> の共分散行列 <span class="arithmatex">\(S = \begin{pmatrix} 2 &amp; 1 \\ 1 &amp; 1 \end{pmatrix}\)</span> の固有値と固有ベクトルを求め、第1主成分が全分散の何%を説明するかを計算してください。</li>
+<li>PCA後の主成分は「互いに直交している」とはどういう意味か、多重共線性との関係で説明してください。</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="フッター" >
+        
+          
+          <a href="../07/" class="md-footer__link md-footer__link--prev" aria-label="前: 第7回 重回帰分析②：モデル診断と変数選択">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                前
+              </span>
+              <div class="md-ellipsis">
+                第7回 重回帰分析②：モデル診断と変数選択
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../09/" class="md-footer__link md-footer__link--next" aria-label="次: 第9回 PCA②：大規模データへの対応とバイプロット解釈">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                次
+              </span>
+              <div class="md-ellipsis">
+                第9回 PCA②：大規模データへの対応とバイプロット解釈
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1774 @@
+
+<!doctype html>
+<html lang="ja" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="北星学園大学「ビッグデータ分析」授業資料">
+      
+      
+        <meta name="author" content="小野原 彩香">
+      
+      
+        <link rel="canonical" href="https://aonoa68.github.io/bigdata-bunseki/sessions/09/">
+      
+      
+        <link rel="prev" href="../08/">
+      
+      
+        <link rel="next" href="../10/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>第9回 PCA②：大規模データへの対応とバイプロット解釈 - ビッグデータ分析</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#9-pca2" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../.." title="ビッグデータ分析" class="md-header__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ビッグデータ分析
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第9回 PCA②：大規模データへの対応とバイプロット解釈
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ダークモードに切り替え"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切り替え" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="teal"  aria-label="ライトモードに切り替え"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切り替え" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ビッグデータ分析" class="md-nav__button md-logo" aria-label="ビッグデータ分析" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ビッグデータ分析
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    前半：ビッグデータ基盤技術
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    前半：ビッグデータ基盤技術
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第1回 5Vと品質課題・変数定義
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第2回 列指向ストレージとインデックス構造
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第3回 CAP定理と整合性モデル
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第4回 DAGとウィンドウ関数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第5回 近似アルゴリズム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    後半：目的関数に基づく多変量解析
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    後半：目的関数に基づく多変量解析
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第6回 重回帰分析①：モデル構築と係数の解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第7回 重回帰分析②：モデル診断と変数選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第8回 PCA①：分散最大化による次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第9回 PCA②：大規模データへの対応とバイプロット解釈
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第9回 PCA②：大規模データへの対応とバイプロット解釈
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 計算量の問題
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 計算量の問題">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-pca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 標準的な PCA の計算量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-truncated-svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Truncated SVD
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-svdrandomized-svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. ランダム化SVD（Randomized SVD）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. ランダム化SVD（Randomized SVD）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 基本的なアイデア
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 精度と速度のトレードオフ
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 近似誤差の評価
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 標準化の重要性
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 標準化の重要性">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 スケールの影響
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-vs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 相関行列 vs 共分散行列
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-biplot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. バイプロット（Biplot）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. バイプロット（Biplot）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 バイプロットとは
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 読み方
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 解釈の例（時間窓特徴量）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-svdsvd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 近似SVDと精密SVDの比較実験設計
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 近似SVDと精密SVDの比較実験設計">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 実験の枠組み
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-dag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 DAGによる比較管理
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 基盤リンクの整理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第10回 k-means①：クラスタ内分散最小化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第11回 k-means②：スケール対応とクラスタ数の選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第12回 PLS①：共分散最大化による予測と次元削減
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第13回 PLS②：変数重要度と交差検証
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第14回 統合・最終：目的関数の比較と手法選択
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本日の到達目標
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 計算量の問題
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 計算量の問題">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-pca" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 標準的な PCA の計算量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-truncated-svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Truncated SVD
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-svdrandomized-svd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. ランダム化SVD（Randomized SVD）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. ランダム化SVD（Randomized SVD）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 基本的なアイデア
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 精度と速度のトレードオフ
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 近似誤差の評価
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 標準化の重要性
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 標準化の重要性">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 スケールの影響
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-vs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 相関行列 vs 共分散行列
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-biplot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. バイプロット（Biplot）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. バイプロット（Biplot）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 バイプロットとは
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 読み方
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 解釈の例（時間窓特徴量）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-svdsvd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 近似SVDと精密SVDの比較実験設計
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 近似SVDと精密SVDの比較実験設計">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 実験の枠組み
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-dag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 DAGによる比較管理
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 基盤リンクの整理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 本日のまとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        次回予告
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        事後課題
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="9-pca2">第9回　PCA②：大規模データへの対応とバイプロット解釈<a class="headerlink" href="#9-pca2" title="Permanent link">&para;</a></h1>
+<h2 id="_1">本日の到達目標<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>固有値分解（EVD）・特異値分解（SVD）の計算量を説明できる</li>
+<li>ランダム化SVDの原理と精度・速度のトレードオフを説明できる</li>
+<li>バイプロットを使って主成分の解釈ができる</li>
+<li><strong>発展</strong>：SVD の特異値と共分散行列の固有値の対応を導き、PCA が座標の回転には影響されないのに変数のスケール変更には影響される理由を説明できる</li>
+</ul>
+<hr />
+<h2 id="1">1. 計算量の問題<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<h3 id="11-pca">1.1 標準的な PCA の計算量<a class="headerlink" href="#11-pca" title="Permanent link">&para;</a></h3>
+<p><span class="arithmatex">\(n\)</span> 観測 × <span class="arithmatex">\(p\)</span> 変数の行列 <span class="arithmatex">\(\mathbf{X}\)</span> に対して標準的なPCAを実行するコスト：</p>
+<table>
+<thead>
+<tr>
+<th>ステップ</th>
+<th>演算</th>
+<th>計算量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>共分散行列の計算</td>
+<td><span class="arithmatex">\(\mathbf{X}^T\mathbf{X}\)</span></td>
+<td><span class="arithmatex">\(O(np^2)\)</span></td>
+</tr>
+<tr>
+<td>固有値分解（または全SVD）</td>
+<td><span class="arithmatex">\(p \times p\)</span> 行列の分解</td>
+<td><span class="arithmatex">\(O(p^3)\)</span></td>
+</tr>
+<tr>
+<td>主成分スコアの計算</td>
+<td><span class="arithmatex">\(\mathbf{X} \mathbf{V}\)</span></td>
+<td><span class="arithmatex">\(O(npk)\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>問題となる場面</strong>：
+- <span class="arithmatex">\(n = 10^7\)</span>（1000万件）、<span class="arithmatex">\(p = 100\)</span>（時間窓特徴量100列）の場合
+  - 共分散行列の計算：<span class="arithmatex">\(O(10^7 \times 10^4) = O(10^{11})\)</span> → 数分〜数十分
+  - 行列の格納だけで <span class="arithmatex">\(100 \times 100 \times 8 = 80,000\)</span> バイト（問題ない）
+- <span class="arithmatex">\(n = 10^7\)</span>、<span class="arithmatex">\(p = 10^4\)</span> の場合（テキスト特徴等）
+  - 共分散行列の格納：<span class="arithmatex">\(10^4 \times 10^4 \times 8 = 800\)</span> MB → メモリ問題
+  - 固有値分解：<span class="arithmatex">\(O(p^3) = O(10^{12})\)</span> → 非現実的</p>
+<h3 id="12-truncated-svd">1.2 Truncated SVD<a class="headerlink" href="#12-truncated-svd" title="Permanent link">&para;</a></h3>
+<p>全固有値を求めず、上位 <span class="arithmatex">\(k\)</span> 個だけを求める <strong>Truncated（打ち切り）SVD</strong>：</p>
+<div class="arithmatex">\[\mathbf{X} \approx \mathbf{U}_k \mathbf{\Sigma}_k \mathbf{V}_k^T\]</div>
+<ul>
+<li>計算量：<span class="arithmatex">\(O(npk)\)</span>（<span class="arithmatex">\(k \ll p\)</span> のとき大幅削減）</li>
+<li><span class="arithmatex">\(\mathbf{V}_k\)</span>：上位 <span class="arithmatex">\(k\)</span> 個の右特異ベクトル → PCAの主成分方向に対応</li>
+<li><span class="arithmatex">\(\mathbf{\Sigma}_k\)</span>：上位 <span class="arithmatex">\(k\)</span> 個の特異値 → <span class="arithmatex">\(\sigma_j^2/n \approx\)</span> 固有値に対応</li>
+</ul>
+<details open="open">
+<summary><strong>導出①</strong>：特異値と固有値の対応は近似ではなく等式である</summary>
+<p>本文で「<span class="arithmatex">\(\sigma_j^2/n \approx\)</span> 固有値」と書きましたが、打ち切りをしなければこれは<strong>厳密な等式</strong>です。</p>
+<p><span class="arithmatex">\(\mathbf{X}\)</span> の特異値分解を <span class="arithmatex">\(\mathbf{X} = \mathbf{U}\mathbf{\Sigma}\mathbf{V}^T\)</span> とします（<span class="arithmatex">\(\mathbf{U}, \mathbf{V}\)</span> は直交行列、<span class="arithmatex">\(\mathbf{\Sigma}\)</span> は対角）。これを <span class="arithmatex">\(\mathbf{X}^T\mathbf{X}\)</span> に代入します。</p>
+<div class="arithmatex">\[\mathbf{X}^T\mathbf{X} = (\mathbf{U}\mathbf{\Sigma}\mathbf{V}^T)^T(\mathbf{U}\mathbf{\Sigma}\mathbf{V}^T) = \mathbf{V}\mathbf{\Sigma}^T\mathbf{U}^T\mathbf{U}\mathbf{\Sigma}\mathbf{V}^T = \mathbf{V}\mathbf{\Sigma}^2\mathbf{V}^T\]</div>
+<p>途中で <span class="arithmatex">\(\mathbf{U}^T\mathbf{U} = \mathbf{I}\)</span> を使いました。最後の式は <span class="arithmatex">\(\mathbf{X}^T\mathbf{X}\)</span> の固有値分解そのものです。読み取れることは2つあります。</p>
+<ul>
+<li><span class="arithmatex">\(\mathbf{X}^T\mathbf{X}\)</span> の<strong>固有ベクトルは <span class="arithmatex">\(\mathbf{V}\)</span> の列</strong>（右特異ベクトル）</li>
+<li><span class="arithmatex">\(\mathbf{X}^T\mathbf{X}\)</span> の<strong>固有値は <span class="arithmatex">\(\sigma_j^2\)</span></strong></li>
+</ul>
+<p>共分散行列は <span class="arithmatex">\(\mathbf{S} = \mathbf{X}^T\mathbf{X}/n\)</span> なので、その固有値は <span class="arithmatex">\(\sigma_j^2/n\)</span> です。</p>
+<p><strong>なぜこれが実務で効くのか。</strong> 第8回の道筋では、まず <span class="arithmatex">\(\mathbf{S}\)</span>（<span class="arithmatex">\(p \times p\)</span>）を作ってから固有値分解しました。この式は、<strong><span class="arithmatex">\(\mathbf{S}\)</span> を作らずに <span class="arithmatex">\(\mathbf{X}\)</span> から直接</strong>主成分方向が得られることを示しています。<span class="arithmatex">\(p = 10^4\)</span> のとき <span class="arithmatex">\(\mathbf{S}\)</span> の格納だけで 800 MB かかりますが、SVD なら <span class="arithmatex">\(\mathbf{S}\)</span> を作る必要がありません。近似になるのは上位 <span class="arithmatex">\(k\)</span> 個で打ち切ったときだけで、対応関係そのものは厳密です。</p>
+<p><strong>使った数学</strong>：SVD の定義、直交行列の性質 <span class="arithmatex">\(\mathbf{U}^T\mathbf{U} = \mathbf{I}\)</span>（線形代数）。</p>
+</details>
+<hr />
+<h2 id="2-svdrandomized-svd">2. ランダム化SVD（Randomized SVD）<a class="headerlink" href="#2-svdrandomized-svd" title="Permanent link">&para;</a></h2>
+<h3 id="21">2.1 基本的なアイデア<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<p><strong>直観</strong>：高次元行列でも「情報の多くは低次元の部分空間に集中している」</p>
+<p><strong>アルゴリズムの概略</strong>（Halko et al., 2011）</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ステップ1: 乱数行列 Ω ∈ R^{p×(k+p)} を生成
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ステップ2: Y = X Ω  → 列空間の近似的な基底を構成 (n × (k+p))
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ステップ3: QR分解: Y = QR  → Q が近似列空間の正規直交基底
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>ステップ4: 小さな行列 B = Q^T X  → (k+p) × p
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>ステップ5: B の SVD を計算 → X の近似SVDを得る
+</code></pre></div>
+<p><strong>計算量</strong>：<span class="arithmatex">\(O(npk)\)</span> に抑えられる（<span class="arithmatex">\(n &gt; p\)</span> の場合）</p>
+<h3 id="22">2.2 精度と速度のトレードオフ<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<p><strong>「オーバーサンプリングパラメータ」<span class="arithmatex">\(p\)</span>（上記のアルゴリズムの <span class="arithmatex">\(k+p\)</span> 部分）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>設定</th>
+<th>精度</th>
+<th>速度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(k\)</span> のみ（<span class="arithmatex">\(p = 0\)</span>）</td>
+<td>低い</td>
+<td>最速</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(k + 10\)</span></td>
+<td>高い</td>
+<td>やや遅い（推奨）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(k + 20\)</span></td>
+<td>さらに高い</td>
+<td>遅い</td>
+</tr>
+</tbody>
+</table>
+<p><strong>電力反復（Power Iteration）</strong>：<span class="arithmatex">\(\mathbf{X}^T\mathbf{X}\)</span> を繰り返しかけることで精度を向上させる追加オプション</p>
+<h3 id="23">2.3 近似誤差の評価<a class="headerlink" href="#23" title="Permanent link">&para;</a></h3>
+<p><strong>フロベニウスノルムによる誤差</strong>：</p>
+<div class="arithmatex">\[\|\mathbf{X} - \mathbf{U}_k \mathbf{\Sigma}_k \mathbf{V}_k^T\|_F\]</div>
+<p>k を大きくすると誤差は減少するが計算時間は増大する。</p>
+<p><strong>どこで打ち切るか</strong>：
+- 累積寄与率で決める（第8回の基準）
+- 実用では <span class="arithmatex">\(k = 50 \sim 100\)</span> でほとんどのケースに対応</p>
+<hr />
+<h2 id="3">3. 標準化の重要性<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 スケールの影響<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<p>PCA は分散最大化を目指すため、<strong>スケールの大きい変数が優位になる</strong>。</p>
+<p><strong>例</strong>：
+- 売上（万円単位、分散 = 100万）
+- 気温（°C単位、分散 = 10）</p>
+<p>標準化なしでは売上が第1主成分をほぼ一人で支配してしまう。</p>
+<details open="open">
+<summary><strong>導出②</strong>：単位を変えると結果が変わるのは、分散が単位に依存する量だから</summary>
+<p>なぜスケールが結果を変えるのかを式で見ます。</p>
+<p>変数 <span class="arithmatex">\(x_j\)</span> の単位を変えて <span class="arithmatex">\(a\)</span> 倍すると（例：円→万円なら <span class="arithmatex">\(a = 10^{-4}\)</span>）、共分散行列の該当成分は次のように変わります。</p>
+<div class="arithmatex">\[S_{jj} \to a^2 S_{jj}, \qquad S_{jk} \to a\,S_{jk} \quad (k \neq j)\]</div>
+<p>対角成分は <span class="arithmatex">\(a^2\)</span> 倍、非対角成分は <span class="arithmatex">\(a\)</span> 倍と、<strong>変わり方が違う</strong>のが要点です。行列全体が定数倍されるのではないので、固有ベクトルの向きそのものが変わります。</p>
+<p>第8回の導出③より、寄与率の分母は <span class="arithmatex">\(\text{tr}(\mathbf{S}) = \sum_j S_{jj}\)</span> です。ある変数の <span class="arithmatex">\(S_{jj}\)</span> が突出して大きければ、その変数だけで分母のほとんどを占めます。分散最大化は「いちばん散らばっている方向」を探す操作なので、単に目盛りが細かいだけの変数を最重要と判断してしまいます。</p>
+<p>標準化すると全変数の分散が1になり、<span class="arithmatex">\(\text{tr}(\mathbf{S}) = p\)</span>、<span class="arithmatex">\(\mathbf{S}\)</span> は相関行列と一致します。相関行列ベースの PCA とは、この前処理をした共分散行列ベースの PCA のことです。</p>
+<p><strong>注意</strong>：標準化は万能の前処理ではありません。<strong>同じ単位で測った変数群で、分散の大小そのものに意味がある場合</strong>（例：同一センサーの複数チャネル）、標準化はその情報を消してしまいます。本文の表のとおり、単位が混在するときに使う道具です。</p>
+<p><strong>使った数学</strong>：一次変換に対する分散・共分散の変化則。</p>
+</details>
+<details open="open">
+<summary><strong>導出③</strong>：回転では分散の総量も固有値も変わらない</summary>
+<p>導出②と対比すると、PCA が何に影響され何に影響されないかがはっきりします。</p>
+<p>座標系を直交行列 <span class="arithmatex">\(\mathbf{R}\)</span> で回すと、共分散行列は <span class="arithmatex">\(\mathbf{S} \to \mathbf{R}^T\mathbf{S}\mathbf{R}\)</span> と変わります。ここでトレースの巡回性 <span class="arithmatex">\(\text{tr}(\mathbf{AB}) = \text{tr}(\mathbf{BA})\)</span> と <span class="arithmatex">\(\mathbf{R}\mathbf{R}^T = \mathbf{I}\)</span> を使うと、</p>
+<div class="arithmatex">\[\text{tr}(\mathbf{R}^T\mathbf{S}\mathbf{R}) = \text{tr}(\mathbf{S}\mathbf{R}\mathbf{R}^T) = \text{tr}(\mathbf{S})\]</div>
+<p>分散の総量は変わりません。固有値も変わりません（固有ベクトルが一緒に回るだけです）。</p>
+<p><strong>数値で確かめる</strong>：<span class="arithmatex">\(\mathbf{S} = \begin{pmatrix} 4.0 &amp; 1.2 \\ 1.2 &amp; 1.0 \end{pmatrix}\)</span> を 0.7 ラジアン回転させると、対角和は <span class="arithmatex">\(5.000000\)</span> のまま、固有値も <span class="arithmatex">\((4.420937,\ 0.579063)\)</span> のままでした。</p>
+<p><strong>2つを並べると</strong>：PCA は<strong>座標軸の取り方（回転）には影響されない</strong>が、<strong>変数ごとの目盛りの取り替え（スケール変更）には影響される</strong>。前者は分散の総量を保つ変換、後者は保たない変換だからです。「標準化が必要か」という問いは、この区別の上に立っています。</p>
+<p><strong>使った数学</strong>：トレースの巡回性、直交行列の性質（線形代数）。</p>
+</details>
+<h3 id="32-vs">3.2 相関行列 vs 共分散行列<a class="headerlink" href="#32-vs" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>行列</th>
+<th>前処理</th>
+<th>推奨場面</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>共分散行列</td>
+<td>スケール調整なし</td>
+<td>変数が同一単位で意味がある場合</td>
+</tr>
+<tr>
+<td>相関行列</td>
+<td>各列を標準化（平均0・分散1）</td>
+<td>変数の単位が異なる場合（通常こちら）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>時間窓特徴量の場合</strong>：単位が混在（金額・回数・温度等）→ <strong>標準化推奨</strong></p>
+<hr />
+<h2 id="4-biplot">4. バイプロット（Biplot）<a class="headerlink" href="#4-biplot" title="Permanent link">&para;</a></h2>
+<h3 id="41">4.1 バイプロットとは<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<p><strong>主成分スコア</strong>（観測点）と<strong>ローディング</strong>（元変数の矢印）を同一プロット上に描く可視化手法。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>PC2 ↑
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> 0.4|   頻度30日↗        ○ グループA
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    |       ↗                  ○ ○
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> 0.0|──────────→ PC1  ○   ○ ○
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    |  MA7日→    ○        ○
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>-0.4|  MA30日→
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    |
+</code></pre></div>
+<h3 id="42">4.2 読み方<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<p><strong>観測点（点）の解釈</strong>
+- 近くにある点 → 似た特性を持つ
+- 離れた点 → 異なる特性</p>
+<p><strong>矢印（ローディング）の解釈</strong>
+- 矢印の長さ → その変数の第1・第2主成分への寄与の大きさ
+- 矢印の方向 → その変数が強く関係する主成分の方向
+- 同じ方向の矢印 → 正の相関
+- 反対方向の矢印 → 負の相関
+- 直交する矢印 → 無相関</p>
+<h3 id="43">4.3 解釈の例（時間窓特徴量）<a class="headerlink" href="#43" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>第1主成分（PC1）と第2主成分（PC2）のバイプロットで：
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>- MA7日, MA30日, 直近値 → PC1 方向に揃う
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  → PC1 ≈「売上水準の高さ」
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>- 頻度30日, 頻度7日 → PC2 方向に揃う
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  → PC2 ≈「来店頻度の高さ」
+</code></pre></div>
+<hr />
+<h2 id="5-svdsvd">5. 近似SVDと精密SVDの比較実験設計<a class="headerlink" href="#5-svdsvd" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 実験の枠組み<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>同一データ X (スナップショット固定: 第3回)
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>   ├→ 精密SVD (全成分): 基準
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>   ├→ ランダム化SVD (k=10, p=0): 精度低・速い
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>   ├→ ランダム化SVD (k=10, p=10): 精度高・やや遅い
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>   └→ ランダム化SVD (k=50, p=10): 精度高・比較的速い
+</code></pre></div>
+<p><strong>評価指標</strong>：
+- 上位10成分の固有値の差（精密との比較）
+- 累積寄与率の差
+- 実行時間</p>
+<h3 id="52-dag">5.2 DAGによる比較管理<a class="headerlink" href="#52-dag" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>features.parquet（固定スナップショット）
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>   ├→ 標準化
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>   └→ 各手法の実行（DAGで並列化可能）
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>         ↓
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>   固有値・寄与率の比較表
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>         ↓
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>   バイプロットの比較可視化
+</code></pre></div>
+<hr />
+<h2 id="6">6. 基盤リンクの整理<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>基盤概念</th>
+<th>本回での役割</th>
+<th>具体的な使い方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列指向</td>
+<td>部分行列抽出・サンプリングの効率化</td>
+<td>大規模時に必要な列だけ読んでランダム化SVD</td>
+</tr>
+<tr>
+<td>整合性</td>
+<td>比較実験で同条件を維持</td>
+<td>全手法が同一スナップショットを使う</td>
+</tr>
+<tr>
+<td>DAG</td>
+<td>近似→評価→解釈を一連の処理として管理</td>
+<td>各手法の実行をDAGで並列化</td>
+</tr>
+<tr>
+<td>近似</td>
+<td>ランダム化SVDで計算をスケールさせる</td>
+<td><span class="arithmatex">\(O(p^3) → O(npk)\)</span> への計算量削減</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7">7. 本日のまとめ<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<ol>
+<li>標準的なSVD/EVDは <span class="arithmatex">\(O(p^3)\)</span> →大規模・高次元では非現実的</li>
+<li><strong>ランダム化SVD</strong>：<span class="arithmatex">\(O(npk)\)</span> で上位 <span class="arithmatex">\(k\)</span> 成分を近似取得。精度はオーバーサンプリングパラメータで制御</li>
+<li>変数の単位が異なる場合は<strong>相関行列ベースのPCA</strong>（標準化後に実行）</li>
+<li><strong>バイプロット</strong>：観測点とローディング矢印を同一図で可視化し、主成分の意味を解釈する</li>
+</ol>
+<hr />
+<h2 id="_2">次回予告<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>第10回では <strong>k-means①</strong>：クラスタ内分散最小化の目的関数を理解し、PCA出力を入力としてデータを類型化する方法を学ぶ。</p>
+<hr />
+<h2 id="_3">事後課題<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>以下を調べ、A4半枚程度でまとめること：</p>
+<ol>
+<li>scikit-learn の <code>TruncatedSVD</code> と <code>PCA</code> クラスの違いを調べ、どちらをどの場面で使うべきか説明してください。</li>
+<li>ランダム化SVDは「乱数を使う」のに、なぜ毎回ほぼ同じ結果が得られるのか直観的に説明してください。</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="フッター" >
+        
+          
+          <a href="../08/" class="md-footer__link md-footer__link--prev" aria-label="前: 第8回 PCA①：分散最大化による次元削減">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                前
+              </span>
+              <div class="md-ellipsis">
+                第8回 PCA①：分散最大化による次元削減
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../10/" class="md-footer__link md-footer__link--next" aria-label="次: 第10回 k-means①：クラスタ内分散最小化">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                次
+              </span>
+              <div class="md-ellipsis">
+                第10回 k-means①：クラスタ内分散最小化
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
