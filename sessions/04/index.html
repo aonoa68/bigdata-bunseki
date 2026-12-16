@@ -1495,7 +1495,7 @@
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        ↑                ↑   |
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        E                └───┘  ← 循環
 </code></pre></div>
-<p>循環がないため、<strong>処理の実行順序が一意に決まる（トポロジカルソート）</strong></p>
+<p>循環がないため、<strong>依存関係を満たす実行順序（トポロジカルソート）が必ず存在する</strong>（順序は一意とは限らず、依存のない処理どうしは前後を入れ替えられます）</p>
 <h3 id="13-dag">1.3 なぜ分析パイプラインにDAGを使うか<a class="headerlink" href="#13-dag" title="Permanent link">&para;</a></h3>
 <p>データ分析の処理は互いに依存関係を持つ：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>生データ（CSV）
@@ -1540,12 +1540,12 @@
 - 低レイテンシが要件（ミリ秒〜秒単位）
 - 一度に処理するデータ量が少ない
 - 例：不正検知、リアルタイム推薦、センサー異常検知</p>
-<p><strong>代表フレームワーク</strong>：Apache Kafka, Apache Flink, Spark Structured Streaming</p>
+<p><strong>代表的なツール</strong>：Apache Flink, Spark Structured Streaming。Apache Kafka は公式に分散イベントストリーミング基盤と説明されており（https://github.com/apache/kafka ）、処理は Kafka Streams などと組み合わせます</p>
 <h3 id="23">2.3 ラムダアーキテクチャ（参考）<a class="headerlink" href="#23" title="Permanent link">&para;</a></h3>
 <p>バッチとストリームを組み合わせる設計パターン：</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>データ入力
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  ├→ バッチレイヤー（正確・低速）: 全履歴データで再計算
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  └→ スピードレイヤー（近似・高速）: 最新データをリアルタイム処理
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  └→ スピードレイヤー（低遅延）: 最新データをリアルタイム処理（結果が近似的になる実装もあります）
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>          ↓               ↓
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>         サービングレイヤー（結果をマージして提供）
 </code></pre></div>
@@ -1574,7 +1574,7 @@
 例：過去7日間の移動平均（毎日更新）</p>
 <h4 id="3-session-window">③ セッションウィンドウ（Session Window）<a class="headerlink" href="#3-session-window" title="Permanent link">&para;</a></h4>
 <p>一定のギャップ（無活動期間）で区切る</p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>|act--ガップ以内--act| ギャップ超え |act--act|
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>|act--ギャップ以内--act| ギャップ超え |act--act|
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>└────── Session 1 ──┘             └─Session2─┘
 </code></pre></div>
 例：ユーザーのセッション中の行動集計</p>
@@ -1594,7 +1594,7 @@
 <tr>
 <td><strong>移動平均</strong></td>
 <td>過去N日間の平均</td>
-<td><code>AVG(y) OVER (ORDER BY date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)</code></td>
+<td><code>AVG(y) OVER (ORDER BY date ROWS BETWEEN 7 PRECEDING AND 1 PRECEDING)</code></td>
 </tr>
 <tr>
 <td><strong>直近値</strong></td>
@@ -1604,32 +1604,42 @@
 <tr>
 <td><strong>頻度</strong></td>
 <td>過去N日の件数</td>
-<td><code>COUNT(*) OVER (ORDER BY date ROWS BETWEEN 29 PRECEDING AND CURRENT ROW)</code></td>
+<td><code>COUNT(*) OVER (ORDER BY date ROWS BETWEEN 30 PRECEDING AND 1 PRECEDING)</code></td>
 </tr>
 <tr>
 <td><strong>累積和</strong></td>
 <td>開始からの合計</td>
-<td><code>SUM(y) OVER (ORDER BY date ROWS UNBOUNDED PRECEDING)</code></td>
+<td><code>SUM(y) OVER (ORDER BY date ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)</code></td>
 </tr>
 <tr>
 <td><strong>変化量</strong></td>
 <td>前時点からの差分</td>
-<td><code>y - LAG(y, 1) OVER (ORDER BY date)</code></td>
+<td><code>LAG(y, 1) OVER (ORDER BY date) - LAG(y, 2) OVER (ORDER BY date)</code></td>
 </tr>
 <tr>
 <td><strong>最大・最小</strong></td>
 <td>過去N日の最大/最小</td>
-<td><code>MAX(y) OVER (... ROWS BETWEEN ...)</code></td>
+<td><code>MAX(y) OVER (ORDER BY date ROWS BETWEEN 7 PRECEDING AND 1 PRECEDING)</code></td>
 </tr>
 </tbody>
 </table>
 <h3 id="42">4.2 特徴量設計の注意点<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
 <p><strong>①ウィンドウの境界問題</strong></p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>時刻:  1日  2日  3日  4日  5日
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>       ↓    ↓    ↓    ↓    ↓
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>3日移動平均: NaN  NaN  avg(1-3)  avg(2-4)  avg(3-5)
+<p>上の表のとおり、窓は<strong>当日を含めず</strong>、直前の行（<code>1 PRECEDING</code>）までで取ります（理由は下記③）。
+3日移動平均（<code>ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING</code>）なら、こうなります。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>時刻:        1日   2日     3日       4日       5日
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>              ↓    ↓       ↓         ↓         ↓
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>3日移動平均:  NaN  avg(1)  avg(1-2)  avg(1-3)  avg(2-4)
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>              ↑    └── 行数が足りない（1行・2行で計算）──┘
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>         計算不能
 </code></pre></div>
-先頭N-1行は計算不能 → 欠測処理が必要（除外 or 別値で補完）</p>
+<ul>
+<li><strong>先頭1行は計算不能</strong>（直前の行が存在しない）→ 欠測処理が必要（除外 or 別値で補完）</li>
+<li><strong>先頭N行までは窓に入る行数が足りない</strong>。SQL は足りないまま平均を返すので、
+  「3日平均」と呼べるのは4日目以降。何行そろったかを数えて除外するか、別の値で埋めるかを決めておく。</li>
+</ul>
+<p>※ <code>ROWS BETWEEN</code> は「行数」で数えます。<strong>1日1行で欠けがない場合にだけ「N日」と一致します。</strong>
+　 日付に抜けがあるデータでは <code>RANGE BETWEEN INTERVAL '3' DAY PRECEDING ...</code> のように日付で数える必要があります。</p>
 <p><strong>②二重計上の防止</strong></p>
 <p>バッチとストリームが混在する環境では、同じイベントが2回処理されないよう、<strong>べき等性（Idempotency）</strong> を確保する設計が必要。</p>
 <p><strong>③予測時点での「未来漏れ」を防ぐ</strong></p>

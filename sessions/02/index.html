@@ -1370,9 +1370,9 @@
 </tr>
 </tbody>
 </table>
-<p><strong>削減率 = (100 - 5) / 100 = 95%</strong> のI/Oを削減できる</p>
+<p><strong>削減率 = (100 - 5) / 100 = 95%</strong> のI/Oを削減できる（各列が同じバイト幅で、圧縮や索引を考えない単純化した見積もりです）</p>
 <h3 id="24">2.4 圧縮効率の違い<a class="headerlink" href="#24" title="Permanent link">&para;</a></h3>
-<p>列指向では同じ型・似た値が連続するため、圧縮効率が高い。</p>
+<p>列指向では同じ型・似た値が連続するため、圧縮効率が高くなりやすい。</p>
 <table>
 <thead>
 <tr>
@@ -1460,12 +1460,13 @@
 </tr>
 </tbody>
 </table>
+<p>上表は典型的な傾向です。実際の性能は実装・設定・負荷の種類によって変わります。</p>
 <hr />
 <h2 id="4">4. 多変量解析への応用<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
 <h3 id="41">4.1 特徴量追加の反復試行<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
 <p>重回帰分析では「変数を一つ加えたらAICが下がるか？」を繰り返し検証する。</p>
 <p><strong>問題</strong>：行指向ストレージでは毎回全列を読み直す → 無駄なI/Oが大きい<br />
-<strong>解決</strong>：列指向ストレージなら追加した列だけを読み込めばよい</p>
+<strong>解決</strong>：列指向ストレージなら、読み込み済みの列をメモリ上に保持しておけば、追加した列だけを読み込めばよい（列の再利用は読み込み済みデータの保持によるもので、列指向そのものの性質ではありません）</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>試行1: y, x1, x2         → 3列読み込み
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>試行2: y, x1, x2, x3     → 3列は再利用 + x3を1列追加
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>試行3: y, x1, x2, x3, x4 → 4列は再利用 + x4を1列追加
@@ -1544,8 +1545,8 @@
 </tr>
 <tr>
 <td>近似</td>
-<td>列数が多い場合の索引探索を近似で</td>
-<td>候補変数の絞り込みを高速化</td>
+<td>近似集計による事前点検（第5回）</td>
+<td>探索コストを下げて試行回数を増やす</td>
 </tr>
 </tbody>
 </table>
@@ -1566,7 +1567,7 @@
 <h2 id="_3">事後課題<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p>下記を調べ、A4半枚程度でまとめること：
 1. Apache Parquet と CSV を比較して、分析ワークロードでどちらが有利か理由と共に説明する
-2. DuckDB が「インメモリ列指向エンジン」として近年注目される理由を調べる</p>
+2. DuckDB が組み込み型（アプリケーションのプロセス内で動作する）の列指向分析エンジンとして注目される理由を調べる。「インメモリ」との違いにも触れること</p>
 
 
 

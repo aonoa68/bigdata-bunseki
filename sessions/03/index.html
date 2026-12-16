@@ -1393,7 +1393,7 @@
 <hr />
 <h2 id="2-cap">2. CAP定理<a class="headerlink" href="#2-cap" title="Permanent link">&para;</a></h2>
 <h3 id="21">2.1 定理の定義<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
-<p><strong>CAP定理</strong>（Brewer, 2000）：分散システムは以下の3つの性質を<strong>同時にすべて満たすことはできない</strong></p>
+<p><strong>CAP定理</strong>（Brewer が 2000 年の PODC 招待講演で示した予想を、Gilbert &amp; Lynch が非同期ネットワークのモデルで証明したもの。Seth Gilbert and Nancy Lynch, "Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services", <em>ACM SIGACT News</em> 33(2), 51–59, 2002. https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf ）：ネットワーク分断が起きている間、分散システムは以下の C と A を<strong>同時に満たすことはできない</strong>とされます</p>
 <table>
 <thead>
 <tr>
@@ -1406,7 +1406,7 @@
 <tr>
 <td><strong>C</strong></td>
 <td>Consistency（整合性）</td>
-<td>どのノードを読んでも常に最新・同一のデータが得られる</td>
+<td>どのノードを読んでも最新・同一のデータが得られる（厳密には線形化可能性を指す定義が使われます）</td>
 </tr>
 <tr>
 <td><strong>A</strong></td>
@@ -1421,17 +1421,18 @@
 </tbody>
 </table>
 <blockquote>
-<p><strong>定理の本質</strong>：ネットワーク障害（分断）はいつか必ず起きる。<br />
-だから「P（分断耐性）はほぼ必須」→ C と A のどちらかを犠牲にせざるを得ない。</p>
+<p><strong>定理の本質</strong>：ネットワーク障害（分断）は、規模が大きくなるほど避けにくい。<br />
+そのため実用上は「P（分断耐性）は前提とされることが多い」→ 分断中は C と A のどちらかを犠牲にせざるを得ない。</p>
 </blockquote>
 <h3 id="22-cp-vs-ap">2.2 CP vs AP のトレードオフ<a class="headerlink" href="#22-cp-vs-ap" title="Permanent link">&para;</a></h3>
 <p><strong>CP型システム（整合性優先）</strong>
 - 分断発生時：一部のノードへの書き込みを拒否してでも一貫性を守る
-- 例：ZooKeeper, etcd, HBase
+- 例：etcd（公式文書は strict serializability を保証すると記載。https://etcd.io/docs/v3.5/learning/api_guarantees/ ）。ZooKeeper, HBase を CP とする分類は一般的ですが、公式文書での確認は未確認です
 - 適用：金融取引、在庫管理（「在庫が2個ある」が全ノードで一致すべき）</p>
 <p><strong>AP型システム（可用性優先）</strong>
 - 分断発生時：古いデータかもしれないが必ず応答を返す
-- 例：Amazon DynamoDB, Apache Cassandra, CouchDB
+- 例：Apache Cassandra（公式文書は可用性と分断耐性を選ぶと記載）。ただし Cassandra は操作ごとに一貫性レベルを選べ（Tunable Consistency）、DynamoDB も強い整合性の読み取りを選べます。AP/CP は設定次第で変わりえる分類であり、製品を固定的に分類するものではありません
+- DynamoDB, CouchDB を AP とする分類は一般的ですが、CouchDB については公式文書での確認は未確認です
 - 適用：SNSのタイムライン、ECサイトのカート（多少古くても影響小）</p>
 <blockquote>
 <p>【カードに記入・3分】：機械学習の学習データとして使うデータベースは、CP型・AP型どちらが望ましいか？理由は？</p>
@@ -1444,7 +1445,7 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>       ↓ 全ノードへの同期が完了するまで書き込み完了を返さない
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>読み取り: ノードB から x を読む → 必ず 100 が返る
 </code></pre></div>
-<p><strong>代償</strong>：同期のためにレイテンシが増大する（特に地理的に離れたノード間）</p>
+<p><strong>代償</strong>：同期のためにレイテンシが増大しやすい（特に地理的に離れたノード間）。DynamoDB の公式文書は、強い整合性の読み取りが、ネットワーク遅延や障害時に利用できないことや、レイテンシが高くなることがあると記載しています</p>
 <h3 id="32-eventual-consistency">3.2 結果整合性（Eventual Consistency）<a class="headerlink" href="#32-eventual-consistency" title="Permanent link">&para;</a></h3>
 <p><strong>定義</strong>：しばらく時間が経てば全ノードで同じ値になる（が、瞬間的にはズレがある）</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>書き込み: ノードA に x = 100 を書く（即座に完了を返す）
@@ -1481,12 +1482,12 @@
 <tr>
 <td>読み自分の書き（Read-your-writes）</td>
 <td>自分が書いたものは必ず自分で読める</td>
-<td>DynamoDB（セッション内）</td>
+<td>—</td>
 </tr>
 <tr>
 <td>結果整合性</td>
 <td>最終的に一致</td>
-<td>Cassandra（デフォルト）</td>
+<td>DynamoDB の既定の読み取り、Cassandra の低い一貫性レベル（ONE 等）など</td>
 </tr>
 </tbody>
 </table>
@@ -1522,7 +1523,7 @@
 </tbody>
 </table>
 <blockquote>
-<p>未来の情報を使って過去を予測する「<strong>リーケージ（情報漏洩）</strong>」→ 評価は良いが実用で使えないモデルになる</p>
+<p>未来の情報を使って過去を予測する「<strong>リーケージ（情報漏洩）</strong>」→ 評価は見かけ上よくなる一方、実用では性能が出ないモデルになりやすい</p>
 </blockquote>
 <h3 id="42">4.2 再現可能な訓練・検証データの作り方<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
 <p><strong>問題</strong>：結果整合性システムから切り出すと、読み取り時点によって値が変わる</p>
@@ -1544,7 +1545,7 @@
 </code></pre></div>
 <h3 id="43">4.3 訓練・検証分割の設計<a class="headerlink" href="#43" title="Permanent link">&para;</a></h3>
 <p><strong>なぜ厳密な分割が必要か</strong></p>
-<p>結果整合性システムでは、「訓練データと検証データを同時に切り出さないと整合性が崩れる」</p>
+<p>結果整合性システムでは、訓練データと検証データを別々の時点で読み出すと、同じ行の値が食い違う可能性があります（食い違いの大きさはシステムの設定によります）。そのため、同じスナップショットから切り出すことが望ましいです</p>
 <p><strong>時系列データの分割</strong>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>時刻: ────────────────────────────────→
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>       |← 訓練 →|← 検証 →|← テスト →|
@@ -1587,7 +1588,7 @@
 </tr>
 </tbody>
 </table>
-<p>→ <strong>強整合性</strong>。金融・在庫など正確性が最優先の場面</p>
+<p>→ 単一ノードのトランザクションとして成り立つ性質です。ACID の C（制約の充足）は、CAP の C（読み取りの一致）とは別の意味です。金融・在庫など正確性が最優先の場面で使われます</p>
 <h3 id="52-basenosqldb">5.2 BASE（NoSQL型DB）<a class="headerlink" href="#52-basenosqldb" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -1615,7 +1616,7 @@
 </tr>
 </tbody>
 </table>
-<p>→ <strong>結果整合性</strong>。スケーラビリティ優先の場面</p>
+<p>→ 結果整合性を許容する設計の考え方です（BASE という語は ACID との対比で作られた呼称です）。スケーラビリティを優先する場面で使われます</p>
 <hr />
 <h2 id="6">6. 基盤リンクの整理<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
 <table>

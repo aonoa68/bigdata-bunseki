@@ -1308,13 +1308,14 @@
 </tr>
 </tbody>
 </table>
+<p>なお、Laney (2001) の報告が挙げたのは Volume・Velocity・Variety の3つです。Veracity と Value を加えた5Vは、その後に別の資料で用いられるようになった整理です（5Vの出典は未確認）。</p>
 <blockquote>
 <p>【カードに記入・3分】：あなたが知っている身近なデータを一つ挙げ、どのVが最も問題になると思うか説明してください。</p>
 </blockquote>
 <h3 id="12-5v">1.2 なぜ5Vが重要か<a class="headerlink" href="#12-5v" title="Permanent link">&para;</a></h3>
-<p>従来の統計分析は「きれいなデータ」を前提としていた。<br />
-ビッグデータでは <strong>Veracity（信頼性）</strong> が根本的な問題になる。<br />
-→ 品質の悪いデータからは、どれだけ高度な手法を使っても意味のある結果は得られない（<strong>Garbage In, Garbage Out</strong>）</p>
+<p>従来の統計分析では、比較的整ったデータが前提とされることが多かった。<br />
+ビッグデータでは <strong>Veracity（信頼性）</strong> が大きな課題になりやすい。<br />
+→ 品質の悪いデータからは、高度な手法を使っても意味のある結果が得られるとは限らない（<strong>Garbage In, Garbage Out</strong>）</p>
 <hr />
 <h2 id="2">2. 大規模データの品質課題<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
 <h3 id="21-missing-values">2.1 欠測（Missing Values）<a class="headerlink" href="#21-missing-values" title="Permanent link">&para;</a></h3>
@@ -1324,7 +1325,8 @@
 - 調査票の未回答
 - システム移行時のデータ喪失
 - 定義の変更（「以前は記録していなかった」）</p>
-<p><strong>欠測の種類（Rubin, 1976）</strong></p>
+<p><strong>欠測の種類（Rubin, 1976 の枠組みに基づく分類）</strong></p>
+<p>MAR は Rubin (1976) で定式化された概念です。MCAR という呼称は同論文には現れないと指摘されています（Seaman ら, arXiv:1306.2812）。</p>
 <table>
 <thead>
 <tr>
@@ -1355,7 +1357,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>大規模データでの問題点</strong>：欠測が1%でも数百万件が対象となり、単純除去は情報の大幅な損失を招く</p>
+<p><strong>大規模データでの問題点</strong>：行数が数億件なら、欠測が1%でも数百万件が対象となり、単純除去は情報の大幅な損失を招くことがある</p>
 <h3 id="22-outliers">2.2 外れ値（Outliers）<a class="headerlink" href="#22-outliers" title="Permanent link">&para;</a></h3>
 <p><strong>定義</strong>：他の観測値と著しく乖離した値</p>
 <p><strong>外れ値の種類</strong>
@@ -1364,7 +1366,7 @@
 3. <strong>分布の裾</strong>：正規分布から逸脱しているが実在する → 目的による</p>
 <p><strong>検出手法（概要、詳細は後の回で）</strong>
 - 四分位範囲（IQR）法：Q1 − 1.5×IQR ～ Q3 + 1.5×IQR の範囲外
-- z-スコア法：|z| &gt; 3 を外れ値とみなす
+- z-スコア法：|z| &gt; 3 を外れ値とみなす（IQR法・z-スコア法の閾値はいずれも経験的な目安であり、データの分布によって妥当性が変わる）
 - 多変量外れ値：マハラノビス距離（第6〜7回で詳述）</p>
 <h3 id="23-bias">2.3 偏り（Bias）<a class="headerlink" href="#23-bias" title="Permanent link">&para;</a></h3>
 <p><strong>定義</strong>：データが分析対象の母集団を代表していない状態</p>
@@ -1481,7 +1483,8 @@
 <hr />
 <h2 id="_3">参考文献・資料<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Laney, D. (2001). "3-D Data Management: Controlling Data Volume, Velocity and Variety." Gartner.</li>
+<li>Laney, D. (2001). "3-D Data Management: Controlling Data Volume, Velocity and Variety." META Group Technical Report, February 2001.</li>
+<li>Rubin, D.B. (1976). Inference and missing data. <em>Biometrika</em>, 63(3), 581–592.</li>
 <li>Little, R.J.A., &amp; Rubin, D.B. (2002). <em>Statistical Analysis with Missing Data</em>. Wiley.</li>
 <li>Provost, F., &amp; Fawcett, T. (2013). <em>Data Science for Business</em>. O'Reilly.</li>
 </ul>
